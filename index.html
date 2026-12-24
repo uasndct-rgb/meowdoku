@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мяудоку</title>
+<meta name="claude:search" content="Мяудоку, логическая игра-головоломка с котиками, похожая на Queens. Игрок расставляет кошек на поле с цветными областями: одна на цвет, строку и столбец, кошки не касаются. Поля от 6 на 6 до 10 на 10, уровни, три попытки, подсказки за рыбку, кот-вредитель и мемы.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light;--ink:#26324a;--soft:#66718a;--bg:#e9eef5;--card:#fff;--accent:#26324a;--bad:#c62f3b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:680px;margin:0 auto;padding:10px 4px 16px;display:flex;flex-direction:column;gap:8px}
+header,.row,#tools{padding:0 8px}
+header{display:flex;align-items:center;gap:12px}
+#help{width:44px;margin-left:auto;font-weight:800;font-size:20px}
+h1{font-size:24px;margin:0}
+#level{font-size:17px;color:var(--soft);font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+button{font:inherit;color:inherit;border:0;background:var(--card);border-radius:12px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid #2b6fd6;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+#sizes{display:flex;gap:4px}
+#sizes button{width:42px;font-weight:700}
+#sizes button[aria-pressed=true]{background:var(--accent);color:#fff}
+#lives{display:flex;gap:3px}
+#lives svg{width:27px;height:27px}
+#lives .off{opacity:.2}
+#rules{border:0;border-radius:18px;padding:20px;width:min(92vw,400px);color:var(--ink);background:#fff}
+#rules::backdrop{background:rgba(38,50,74,.55)}
+#rules h2{margin:0 0 10px;font-size:22px}
+#rules h3{margin:14px 0 4px;font-size:16px}
+#rules ul{margin:0;padding-left:20px;line-height:1.45}
+#rules button{background:var(--accent);color:#fff;font-weight:700;width:100%;margin-top:16px}
+#found{display:flex;justify-content:center;gap:4px}
+#found svg{width:28px;height:28px;opacity:.38;transition:opacity .2s}
+#found svg.on{opacity:1}
+#wrap{position:relative;width:min(100%,max(300px,calc(100dvh - 296px)));margin:0 auto}
+#board{display:grid;background:#fff;padding:5px;gap:3px;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;aspect-ratio:1}
+.c{min-height:0;min-width:0;padding:0;border-radius:7px;display:flex;align-items:center;justify-content:center;border:0}
+.c:focus-visible{outline-offset:-4px}
+.c svg{width:94%;height:94%;pointer-events:none;display:block}
+.c .x{width:42%;height:42%;opacity:.6}
+.c .bad{opacity:1;color:var(--bad);width:58%;height:58%}
+.pop{animation:pop .5s ease-out;transform-origin:50% 100%}
+@keyframes pop{from{transform:translateY(-110%) rotate(-25deg);opacity:0}45%{transform:none;opacity:1}58%{transform:translateY(12%) scale(1.22,.72)}76%{transform:translateY(-10%) scale(.92,1.1)}to{transform:none}}
+.x{animation:xin .2s ease-out}
+@keyframes xin{from{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.25)}}
+#oops .meme{animation:slap .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes slap{from{transform:rotate(25deg) scale(2.2);opacity:0}}
+#end:not([hidden])>div{animation:card .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes card{from{transform:translateY(60px) scale(.6);opacity:0}}
+#tools button,#sizes button,#help,#end button{transition:transform .12s}
+#tools button:active,#sizes button:active,#help:active,#end button:active{transform:scale(.92)}
+#party{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:6}
+#party i{position:absolute;top:-30px}#party svg{width:100%;height:100%;display:block}
+#talk{min-height:58px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 8px}
+#msg{text-align:center;font-weight:600;font-size:16px;line-height:1.25}
+#deal{flex:none;width:62px;height:58px;animation:rise .3s ease-out}
+#deal[hidden]{display:none}
+#deal svg{width:100%;height:100%;display:block}
+#deal.chew svg{animation:chew .22s ease-in-out infinite alternate;transform-origin:50% 100%}
+#deal:not([hidden])+#msg{background:#fff;border-radius:14px;padding:9px 14px;text-align:left}
+.fly{position:fixed;left:0;top:0;width:44px;height:26px;z-index:5;pointer-events:none}
+.turn{animation:turn .35s ease-in-out}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+@keyframes chew{to{transform:scale(1.05,.93)}}
+@keyframes turn{45%{transform:scaleX(.12)}}
+#tools{display:grid;grid-template-columns:46px 1.6fr 1fr 1fr;gap:6px}
+#undo svg{display:block;margin:auto}
+#hint{display:flex;align-items:center;justify-content:center;gap:5px}
+#hint svg{width:26px;height:16px;flex:none}
+#tools button{font-weight:600;font-size:15px;padding:0 4px}
+#end,#oops{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:14px;z-index:2}
+#end{background:rgba(38,50,74,.6)}
+#end[hidden],#oops[hidden]{display:none}
+#end>div{background:#fff;border-radius:18px;padding:12px;text-align:center;width:min(92%,330px)}
+#oops .meme{width:min(80%,290px);box-shadow:0 10px 30px rgba(38,50,74,.45);transform:rotate(-3deg)}
+#end p{font-size:18px;font-weight:700;margin:10px 0}
+#end button{background:var(--accent);color:#fff;font-weight:700;width:100%}
+.meme{position:relative;aspect-ratio:1/.92;border-radius:12px;overflow:hidden}
+.meme svg{width:100%;height:100%;display:block}
+.meme b{position:absolute;left:8px;right:8px;text-align:center;font:900 22px/1.08 Impact,"Arial Narrow","Roboto Condensed",sans-serif;text-transform:uppercase;color:#fff;-webkit-text-stroke:5px #1b1f2b;paint-order:stroke fill;text-wrap:balance}
+.meme b:first-of-type{top:8px}.meme b:last-of-type{bottom:8px}
+#lane{position:absolute;inset:0;overflow:hidden;border-radius:14px;pointer-events:none;z-index:1}
+#pest{position:absolute;padding:0;background:none;min-height:0;border-radius:40%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pest svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(38,50,74,.35))}
+#pest.lie{pointer-events:auto;cursor:grab}
+#pest.lie svg{animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 100%}
+#pest.purr svg{animation:purr .12s linear infinite}
+#pest .leg{animation:leg .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+#pest .leg.b{animation-direction:alternate-reverse}
+.heart{position:absolute;width:20px;height:20px;margin:-10px;animation:heart 1s ease-out forwards}
+@keyframes breathe{50%{transform:scale(1.03,.96)}}
+@keyframes purr{0%{transform:translateX(-1px)}100%{transform:translateX(1px)}}
+@keyframes leg{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes heart{to{transform:translateY(-46px) scale(1.3);opacity:0}}
+@media(prefers-reduced-motion:reduce){#pest svg,#pest .leg{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.pop,.x,#end:not([hidden])>div,#oops .meme,.turn,#deal,#deal.chew svg{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Мяудоку</h1><span id="level"></span><button id="help" aria-label="Правила">?</button></header>
+<div class="row"><div id="sizes" role="group" aria-label="Размер поля"></div><div id="lives" role="img"></div></div>
+<div id="found" aria-hidden="true"></div>
+<div id="wrap"><div id="board"></div>
+<div id="lane"></div>
+<div id="oops" hidden></div>
+<div id="end" hidden><div><span id="endPic"></span><p id="endText"></p><button id="endBtn"></button></div></div></div>
+<div id="talk"><div id="deal" hidden aria-hidden="true"></div><div id="msg" role="status"></div></div>
+<div id="tools"><button id="undo" aria-label="Отменить ход"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5L4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="hint"></button><button id="again">Заново</button><button id="rnd">Рандом</button></div>
+</main>
+<dialog id="rules" aria-labelledby="rt">
+<h2 id="rt">Как играть</h2>
+<ul><li>По одной кошке на каждый цвет, строку и столбец.</li><li>Кошки не касаются друг друга даже углами.</li><li>Три ошибки, и уровень начинается заново.</li></ul>
+<h3>Управление</h3>
+<ul><li>Касание ставит или убирает крестик, пальцем можно провести по нескольким клеткам.</li><li>Двойное касание сажает кошку.</li><li>«Заново» начинает это же поле с начала.</li><li>«Рандом» даёт случайное поле того же размера. Чтобы вернуться к уровням, нажмите размер вверху.</li></ul>
+<h3>Местные порядки</h3>
+<ul><li>Подсказка стоит одну рыбку. На уровень их три.</li><li>Если кот улёгся на поле, погладьте его.</li></ul>
+<button id="rulesOk">Понятно</button>
+</dialog>
+<script>
+// Telegram: вне Telegram игра работает как обычная страница
+const tg=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
+const tgv=v=>!!tg&&tg.isVersionAtLeast(v);
+if(tg){
+  tg.ready();tg.expand();
+  if(tgv('6.1')){tg.setHeaderColor(tgv('6.9')?'#e9eef5':'secondary_bg_color');tg.setBackgroundColor('#e9eef5')}
+  if(tgv('7.7'))tg.disableVerticalSwipes(); // чтобы рисование крестиков не сворачивало игру
+  if(tgv('7.10'))tg.setBottomBarColor('#e9eef5');
+}
+// вибрация: tick, ok, bad, win, purr
+function buzz(k){
+  if(!tgv('6.1'))return;const h=tg.HapticFeedback;
+  if(k==='tick')h.selectionChanged();else if(k==='bad')h.notificationOccurred('error');else if(k==='win')h.notificationOccurred('success');else h.impactOccurred(k==='ok'?'medium':'soft');
+}
+/*LOGIC*/
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+function rngFrom(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(a,R){for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function placeCats(n,R){
+  const s=[];
+  const go=r=>{if(r===n)return true;
+    for(const c of shuf([...Array(n).keys()],R)){
+      if(s.includes(c)||(r&&Math.abs(s[r-1]-c)<2))continue;
+      s.push(c);if(go(r+1))return true;s.pop()}
+    return false};
+  go(0);return s;
+}
+function nbrs(i,n){const r=Math.floor(i/n),c=i%n,o=[];for(const[a,b]of DIRS){const y=r+a,x=c+b;if(y>=0&&x>=0&&y<n&&x<n)o.push(y*n+x)}return o}
+// первое решение, отличное от main, или null
+function otherSolution(reg,n,main){
+  const s=[];
+  const go=(r,cols,cs)=>{
+    if(r===n)return s.some((c,i)=>c!==main[i]);
+    for(let c=0;c<n;c++){
+      if(cols>>c&1||(r&&Math.abs(s[r-1]-c)<2))continue;
+      const k=reg[r*n+c];if(cs>>k&1)continue;
+      s.push(c);if(go(r+1,cols|1<<c,cs|1<<k))return true;s.pop()}
+    return false};
+  return go(0,0,0)?s:null;
+}
+function connectedWithout(reg,n,cell){
+  const k=reg[cell],all=[];reg.forEach((v,i)=>{if(v===k&&i!==cell)all.push(i)});
+  if(!all.length)return false;
+  const seen=new Set([all[0]]),q=[all[0]];
+  while(q.length)for(const j of nbrs(q.pop(),n))if(j!==cell&&reg[j]===k&&!seen.has(j)){seen.add(j);q.push(j)}
+  return seen.size===all.length;
+}
+function generate(n,seed){
+  const R=rngFrom(seed);
+  for(;;){
+    const main=placeCats(n,R),reg=Array(n*n).fill(-1),w=main.map(()=>.15+R());
+    main.forEach((c,r)=>reg[r*n+c]=r);
+    let left=n*n-n;
+    while(left){
+      const i=Math.floor(R()*n*n);if(reg[i]>=0)continue;
+      const o=nbrs(i,n).filter(j=>reg[j]>=0);if(!o.length)continue;
+      const k=reg[o[Math.floor(R()*o.length)]];
+      if(R()<w[k]){reg[i]=k;left--}
+    }
+    for(let t=0;t<45;t++){
+      const alt=otherSolution(reg,n,main);
+      if(!alt)return{n,main,reg};
+      let done=false;
+      for(const r of shuf([...Array(n).keys()],R)){
+        if(alt[r]===main[r])continue;
+        const i=r*n+alt[r];
+        const o=[...new Set(nbrs(i,n).map(j=>reg[j]))].filter(k=>k!==reg[i]);
+        if(!o.length||!connectedWithout(reg,n,i))continue;
+        reg[i]=o[Math.floor(R()*o.length)];done=true;break;
+      }
+      if(!done)break;
+    }
+  }
+}
+/*END*/
+const $=id=>document.getElementById(id);
+const COL=['#f3a261','#8fd0f5','#f5dc6b','#a99be8','#8fd694','#f49ac1','#5fb8ae','#e87d74','#c9ced8','#7f9be0'];
+const NAMES=['оранжевый','голубой','жёлтый','сиреневый','зелёный','розовый','бирюзовый','красный','серый','синий'];
+// у каждого цвета свой кот: глаза, рот и аксессуар
+const I='#26324a',ball=(x,y,R,px,py,pr)=>`<circle cx="${x}" cy="${y}" r="${R}" fill="#fff" stroke="${I}" stroke-width="3"/><circle cx="${px}" cy="${py}" r="${pr}" fill="${I}"/>`;
+const ln=(d,w=4,f='none')=>`<path d="${d}" fill="${f}" stroke="${I}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const tongue=(x,y)=>`<path d="M${x-6} ${y}h12v9a6 6 0 0 1-12 0Z" fill="#f0728a" stroke="${I}" stroke-width="3" stroke-linejoin="round"/>`;
+const nose='<path d="M45 59h10l-5 6Z" fill="#e8788a"/>';
+const FACES=[
+ // косоглазый с языком
+ ball(34,46,13,41,50,5)+ball(66,46,13,59,42,5)+nose+ln('M38 70q12 6 24 0')+tongue(56,72),
+ // в шоке
+ ball(33,45,14,33,45,3)+ball(67,45,14,67,45,3)+nose+`<ellipse cx="50" cy="77" rx="8" ry="10" fill="#8c2f45" stroke="${I}" stroke-width="3"/>`,
+ // крутой в очках
+ ln('M16 40h68',5)+ln('M20 40h26v6q-2 12-13 12t-13-12Z',3,I)+ln('M54 40h26v6q-2 12-13 12t-13-12Z',3,I)+'<path d="M26 45l7 0M60 45l7 0" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'+nose+ln('M42 73q12 5 20-6'),
+ // сонный, слюнка
+ ln('M24 48q10 8 20 0')+ln('M56 48q10 8 20 0')+nose+ln('M42 73q8-5 16 0')+`<path d="M58 74q7 11 0 13t-3-6Z" fill="#7cc8f5" stroke="${I}" stroke-width="2"/>`,
+ // злюка
+ ball(34,50,10,37,51,5)+ball(66,50,10,63,51,5)+ln('M20 33l24 11M80 33l-24 11',6)+nose+ln('M38 78q12-12 24 0')+'<path d="M42 74l3 7 3-9M52 72l3 9 3-7" fill="#fff" stroke="#26324a" stroke-width="2" stroke-linejoin="round"/>',
+ // влюблённый
+ '<g fill="#e23b57" stroke="#26324a" stroke-width="3" stroke-linejoin="round"><path d="M34 60C14 46 22 32 34 41 46 32 54 46 34 60Z"/><path d="M68 60C48 46 56 32 68 41 80 32 88 46 68 60Z"/></g>'+nose+ln('M38 70q12 16 24 0Z',3,'#8c2f45'),
+ // подозрительный с моноклем
+ ln('M24 50h20',5)+ln('M22 38l22 4',5)+ball(67,47,14,62,48,5)+ln('M81 50q6 18 0 32',2.5)+nose+ln('M41 75q9-6 18 0'),
+ // хохочет до слёз
+ ln('M24 42l18 7-18 7M76 42l-18 7 18 7',5)+nose+ln('M32 68h36q-2 20-18 20T32 68Z',3,'#8c2f45')+'<ellipse cx="50" cy="83" rx="8" ry="4" fill="#f0728a"/><path d="M18 58q-9 11-2 14t6-8ZM82 58q9 11 2 14t-6-8Z" fill="#7cc8f5" stroke="#26324a" stroke-width="2"/>',
+ // закатил глаза
+ ball(34,47,13,36,39,5)+ball(66,47,13,68,39,5)+ln('M20 41h28M52 41h28',4)+nose+ln('M40 74h20'),
+ // усатый джентльмен
+ ball(34,46,10,34,46,5)+ball(66,46,10,66,46,5)+nose+ln('M50 68c-6-6-14-3-17 2-3 4-9 3-11-1 0 11 18 14 28 5 10 9 28 6 28-5-2 4-8 5-11 1-3-5-11-8-17-2Z',2,I)
+];
+// осуждающий взгляд в сторону ошибки: dx, dy от -1 до 1
+const judge=(k,dx,dy)=>`<g transform="translate(${dx*7} ${dy*3})">${ball(34,47,13,34+dx*7,49+dy*5,5)+ball(66,47,13,66+dx*7,49+dy*5,5)}<path d="M20 45a14 14 0 0 1 28 0ZM52 45a14 14 0 0 1 28 0Z" fill="#e9dcc6" stroke="${I}" stroke-width="3" stroke-linejoin="round"/>${k===2?'<g transform="translate(0 20)">'+ln('M16 40h68',4)+ln('M22 40h22v5q-2 9-11 9t-11-9ZM56 40h22v5q-2 9-11 9t-11-9Z',3,I)+'</g>':nose}${k===9?ln('M50 68c-6-6-14-3-17 2-3 4-9 3-11-1 0 11 18 14 28 5 10 9 28 6 28-5-2 4-8 5-11 1-3-5-11-8-17-2Z',2,I):ln('M40 78q10-7 20 0')}</g>`;
+const head=(k,face=k)=>`<g stroke="${I}" stroke-width="4" stroke-linejoin="round"><path d="M12 58C8 36 12 18 17 9c9 3 17 10 22 18h22c5-8 13-15 22-18 5 9 9 27 5 49 0 24-15 35-38 35S12 82 12 58Z" fill="#fffaf0"/><path d="M59 27h2c5-8 13-15 22-18 5 9 9 27 5 49-16 4-31-9-29-31Z" fill="${COL[k]}"/></g><g stroke="${I}" stroke-width="3" stroke-linecap="round"><path d="M3 62l13 2M4 75l13-3M97 62l-13 2M96 75l-13-3"/></g>${typeof face==='string'?face:FACES[face]}`;
+const cat=(k,cls='')=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${head(k)}</svg>`;
+// мемы: [лицо, цвет, реквизит, верхняя строка, нижняя строка]
+const PROPS={
+ crown:`<path d="M122 93l-7-34 20 14 15-22 15 22 20-14-7 34Z" fill="#ffd23f" stroke="${I}" stroke-width="4" stroke-linejoin="round"/>`,
+ box:`<path d="M62 196h176l-12 84H74Z" fill="#c99058" stroke="${I}" stroke-width="4" stroke-linejoin="round"/><path d="M62 196l-26 24 32 12M238 196l26 24-32 12" fill="#dcab76" stroke="${I}" stroke-width="4" stroke-linejoin="round"/>`,
+ fish:`<g stroke="${I}" stroke-width="4" stroke-linejoin="round"><path d="M196 214q30-32 62 0l20-16v34l-20-16q-32 30-62-2Z" fill="#5cb8e8"/><circle cx="212" cy="211" r="3" fill="${I}"/></g>`,
+ laptop:`<path d="M92 196h116l10 66H82Z" fill="#c9ced8" stroke="${I}" stroke-width="4" stroke-linejoin="round"/><circle cx="150" cy="230" r="9" fill="${I}"/>`,
+ none:''};
+const LOSE=[
+ [1,1,'none','Когда был уверен','на 200%'],
+ [8,8,'none','Я же говорил','не туда'],
+ [6,6,'laptop','Так, я изучил вопрос','это не та клетка'],
+ [4,4,'none','Кто меня сюда','посадил?!'],
+ [0,0,'box','План был','надёжный как коробка'],
+ [3,3,'none','Разбудите, когда','научитесь считать'],
+ [7,5,'none','Он реально','нажал сюда'],
+ [9,9,'none','Сударь,','вы промахнулись']];
+const WIN=[
+ [2,2,'none','Даже не вспотел','изи'],
+ [9,9,'crown','Рождён','чтобы сидеть в клетке'],
+ [5,5,'fish','Все по местам','где моя рыба?'],
+ [7,7,'none','Головоломка:','«я сложная»'],
+ [0,4,'crown','IQ вырос','мозг не заметил'],
+ [2,6,'laptop','Работаю','главным по котам'],
+ [3,3,'box','Все коты сидят','можно и поспать'],
+ [1,0,'fish','Оно что,','сошлось?!']];
+const prev={};
+function meme(list,key){
+  let i;do i=Math.floor(Math.random()*list.length);while(i===prev[key]);prev[key]=i;
+  const[f,k,p,a,b]=list[i],bg=key==='win'?['#ffcf4a','#ffe08a']:['#ee6a5f','#f58d80'];
+  const rays=[...Array(12)].map((_,j)=>{const t=j*Math.PI/6,q=t+Math.PI/12;return`M150 140L${150+300*Math.cos(t)} ${140+300*Math.sin(t)}L${150+300*Math.cos(q)} ${140+300*Math.sin(q)}Z`}).join('');
+  return `<div class="meme"><svg viewBox="0 0 300 276" aria-hidden="true"><rect width="300" height="276" fill="${bg[0]}"/><path d="${rays}" fill="${bg[1]}"/><g stroke="${I}" stroke-width="4" stroke-linejoin="round"><path d="M212 262q58-10 40-62-6-14-18-6 10 40-28 44Z" fill="${COL[k]}"/><path d="M84 290q-6-92 66-92t66 92Z" fill="#fffaf0"/></g><g transform="translate(76 48) scale(1.48)">${head(k,f)}</g>${PROPS[p]}</svg><b>${a}</b><b>${b}</b></div>`;
+}
+let oopsT,stareT;
+const TUT=['Коты всё видели.','Тебя осуждают. Молча.','Неловкая тишина…','Мы ожидали большего.','Они это запомнят.'];
+function unstare(){cells.forEach((e,i)=>{if(e.dataset.stare){delete e.dataset.stare;if(st[i]===2)e.innerHTML=cat(P.reg[i])}})}
+// все посаженные коты смотрят на клетку bad, затем вызывается then
+function stare(bad,then){
+  clearTimeout(stareT);clearTimeout(oopsT);
+  const n=P.n,by=Math.floor(bad/n),bx=bad%n;let any=false;
+  cells.forEach((e,i)=>{if(st[i]!==2)return;any=true;
+    const dx=bx-i%n,dy=by-Math.floor(i/n),l=Math.hypot(dx,dy)||1,k=P.reg[i];
+    e.dataset.stare=1;e.innerHTML=`<svg class="turn" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(${dx/l*9} 50 60)">${head(k,judge(k,dx/l,dy/l))}</g></svg>`});
+  if(any)say(pick(TUT));
+  stareT=setTimeout(then,any?1500:0);
+}
+function oops(){$('oops').innerHTML=meme(LOSE,'lose');$('oops').hidden=false;clearTimeout(oopsT);oopsT=setTimeout(oopsBye,2200)}
+function oopsBye(){clearTimeout(oopsT);$('oops').hidden=true;oopsT=setTimeout(unstare,900)}
+const cross=c=>`<svg class="x ${c}" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`;
+const paw=on=>`<svg class="${on?'':'off'}" viewBox="0 0 40 40" fill="#26324a"><ellipse cx="20" cy="27" rx="10" ry="8"/><circle cx="7" cy="18" r="4"/><circle cx="15" cy="10" r="4.5"/><circle cx="25" cy="10" r="4.5"/><circle cx="33" cy="18" r="4"/></svg>`;
+
+// клетка: 0 пусто, 1 крестик, 2 кошка, 3 ошибка
+let store={size:8,levels:{},game:null};
+try{const s=JSON.parse(localStorage.getItem('meowdoku2'));if(s&&s.levels&&s.size>=6&&s.size<=10)store=s}catch(e){}
+let P,st,lives,hints,hist,over,cells=[];
+const lvl=()=>store.levels[store.size]||1;
+// номера уровней хранятся в облаке Telegram и общие для всех устройств игрока
+let cloudOn=false,cloudLast='';
+function cloudSave(){const v=JSON.stringify(store.levels);if(cloudOn&&v!==cloudLast){cloudLast=v;tg.CloudStorage.setItem('levels',v)}}
+function cloudLoad(){
+  if(!tgv('6.9'))return;
+  tg.CloudStorage.getItem('levels',(err,v)=>{
+    if(err)return;let c={};try{c=JSON.parse(v||'{}')||{}}catch(e){}
+    const was=lvl();
+    for(let n=6;n<=10;n++){const m=Math.max(store.levels[n]|0,c[n]|0);if(m>1)store.levels[n]=m}
+    cloudOn=true;cloudLast=v||'';
+    if(lvl()!==was&&!store.rnd)start(false);else save();
+  });
+}
+function save(){cloudSave();store.game={size:store.size,level:lvl(),rnd:store.rnd||0,st,lives,hints,pested};try{localStorage.setItem('meowdoku2',JSON.stringify(store))}catch(e){}}
+function say(t){$('msg').textContent=t}
+function start(resume){
+  const n=store.size;
+  const rnd=store.rnd||0;
+  P=generate(n,rnd||n*100003+lvl()*7919);
+  const g=store.game,ok=resume&&g&&g.size===n&&g.level===lvl()&&(g.rnd||0)===rnd&&g.st.length===n*n&&g.lives>0;
+  st=ok?g.st:Array(n*n).fill(0);lives=ok?g.lives:3;hints=ok?g.hints:3;
+  clearTimeout(oopsT);clearTimeout(stareT);dealStop();hist=[];over=false;last=-1;pested=!!(ok&&g.pested);clearTimeout(winT);pestGone(15+Math.random()*40);$('end').hidden=$('oops').hidden=true;say('');
+  build();draw();intro();finish();save();
+}
+function build(){
+  const n=P.n,b=$('board');b.innerHTML='';b.style.gridTemplate=`repeat(${n},minmax(0,1fr))/repeat(${n},minmax(0,1fr))`;
+  cells=P.reg.map((k,i)=>{
+    const e=document.createElement('button'),r=Math.floor(i/n),c=i%n;
+    e.className='c';e.dataset.i=i;e.tabIndex=i?-1:0;e.style.background=COL[k];
+    b.append(e);return e});
+}
+let shown=[];
+function draw(){
+  const n=P.n;
+  cells.forEach((e,i)=>{
+    const v=st[i];
+    if(+e.dataset.v!==v||e.dataset.v===undefined){
+      e.dataset.v=v;e.innerHTML=v===2?cat(P.reg[i],'pop'):v===1?cross(''):v===3?cross('bad'):'';
+    }
+    e.setAttribute('aria-label',`Строка ${Math.floor(i/n)+1}, столбец ${i%n+1}, ${NAMES[P.reg[i]]}: ${['пусто','крестик','кошка','ошибка'][v]}`);
+  });
+  $('found').innerHTML=P.main.map((c,r)=>cat(r,st[r*n+c]===2?'on':'')).join('');
+  $('lives').innerHTML=[0,1,2].map(i=>paw(i<lives)).join('');$('lives').setAttribute('aria-label','Осталось попыток: '+lives);
+  $('level').textContent=store.rnd?'Случайное поле':'Уровень '+lvl();
+  $('hint').innerHTML=`Подсказка ${FISH}${hints}`;$('hint').setAttribute('aria-label','Подсказка за рыбку, осталось рыбок: '+hints);$('hint').disabled=!hints||over||!!dealT.length;$('undo').disabled=!hist.length||over;
+  document.querySelectorAll('#sizes button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===store.size));
+}
+function snap(){hist.push(st.slice());if(hist.length>200)hist.shift()}
+function putCat(i){
+  const n=P.n,r=Math.floor(i/n),c=i%n;
+  if(over||st[i]>=2)return;
+  if(P.main[r]!==c){
+    st[i]=3;lives--;say('Шшш! Здесь кошке не место');draw();lostLife();buzz('bad');
+    if(!lives){over=true;pestGone();stare(i,()=>end(false))}else stare(i,()=>{if(!over)oops()});
+  }else{
+    snap();st[i]=2;
+    say('Мяу!');ripple(i);buzz('ok');
+  }
+  finish();draw();save();
+}
+function finish(){if(!over&&P.main.every((c,r)=>st[r*P.n+c]===2)){
+  over=true;pestGone();clearTimeout(oopsT);clearTimeout(stareT);$('oops').hidden=true;unstare();
+  setTimeout(()=>{if(over){party();buzz('win')}},0);winT=setTimeout(()=>end(true),calm?300:2000)}}
+function end(win){
+  clearTimeout(oopsT);clearTimeout(stareT);unstare();
+  pestGone();$('oops').hidden=true;$('endPic').innerHTML=win?meme(WIN,'win'):meme(LOSE,'lose');
+  $('endText').textContent=win?'Все кошки на местах!':'Попытки закончились';
+  $('endBtn').textContent=win?(store.rnd?'Ещё одно случайное':'Следующий уровень'):'Ещё раз';
+  $('endBtn').onclick=()=>{if(win&&store.rnd)return randomField();if(win)store.levels[store.size]=lvl()+1;start(false)};
+  $('end').hidden=false;
+}
+// анимации
+const an=(el,frames,o)=>{if(el&&!calm&&el.animate)el.animate(frames,o)};
+const T=t=>({transform:t});
+function intro(){const n=P.n;cells.forEach((e,i)=>an(e,[T('scale(0) rotate(-40deg)'),{...T('scale(1.12)'),offset:.7},T('none')],{duration:380,delay:(Math.floor(i/n)+i%n)*24,easing:'ease-out',fill:'backwards'}))}
+// волна от посаженной кошки
+function ripple(i){const n=P.n;cells.forEach((e,j)=>{const d=Math.hypot(Math.floor(i/n)-Math.floor(j/n),i%n-j%n);
+  if(d&&d<3.7)an(e,[T('none'),T(`scale(${.78+d*.05})`),T('scale(1.04)'),T('none')],{duration:320,delay:200+d*55})})}
+function lostLife(){
+  an($('wrap'),[0,-9,8,-6,5,-2,0].map(x=>T(`translateX(${x}px)`)),{duration:380});
+  an($('lives').children[lives],[{...T('none'),opacity:1},{...T('scale(1.7) rotate(-20deg)'),opacity:1},{...T('translateY(26px) rotate(70deg) scale(.7)'),opacity:0},{...T('none'),opacity:.2}],{duration:800});
+}
+let winT;
+function party(){
+  const n=P.n;
+  P.main.forEach((c,r)=>an(cells[r*n+c].firstChild,[T('none'),T('scale(1.2,.7)'),T('translateY(-55%) rotate(180deg)'),T('rotate(360deg) scale(1.2,.8)'),T('rotate(360deg)')],{duration:650,delay:450+r*80,easing:'ease-in-out'}));
+  if(calm)return;
+  const b=document.createElement('div');b.id='party';
+  b.innerHTML=[...Array(46)].map((_,i)=>i%6?`<i style="left:${Math.random()*100}%;width:11px;height:${8+i%3*4}px;border-radius:3px;background:${COL[i%10]}"></i>`:`<i style="left:${Math.random()*100}%;width:36px;height:22px">${FISH}</i>`).join('');
+  document.body.append(b);
+  [...b.children].forEach(e=>an(e,[T('none'),T(`translate(${Math.random()*160-80}px,${innerHeight+60}px) rotate(${Math.random()*1400-700}deg)`)],{duration:1700+Math.random()*1500,delay:400+Math.random()*700,easing:'cubic-bezier(.3,.2,.8,.9)',fill:'forwards'}));
+  setTimeout(()=>b.remove(),4400);
+}
+// кот-вредитель: приходит, ложится на поле и уходит, только если погладить
+const FUR='#8a7466',DARK='#5e4c42';
+const pestHead=(x,y,happy)=>`<g transform="translate(${x} ${y})" stroke="${I}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-19 2c-3-12-1-20 2-26 6 2 9 5 12 9H6c3-4 6-7 12-9 3 6 5 14 2 26 0 11-8 17-19 17S-19 13-19 2Z" fill="${FUR}"/><path d="M-4-14v6M1-14v8M6-14v6" stroke="${DARK}"/>${happy?'<path d="M-12 0q4-6 8 0M5 0q4-6 8 0" fill="none"/>':'<circle cx="-8" cy="-1" r="4.5" fill="#ffe27a"/><circle cx="9" cy="-1" r="4.5" fill="#ffe27a"/><path d="M-14-5h11M4-5h11"/><circle cx="-7" cy="0" r="1" fill="#26324a"/><circle cx="10" cy="0" r="1" fill="#26324a"/>'}<path d="M-3 5h7l-3.500 4Z" fill="#e8788a" stroke="none"/><path d="M-6 ${happy?10:13}q6.500 ${happy?6:-5} 13 0" fill="none"/></g>`;
+const pestWalk=`<svg viewBox="0 0 120 76" aria-hidden="true"><g stroke="${I}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M22 40C4 38 4 20 10 10" fill="none" stroke-width="12"/><path d="M22 40C4 38 4 20 10 10" fill="none" stroke="${FUR}" stroke-width="7"/>${[28,40,66,78].map((x,i)=>`<rect class="leg ${i%2?'b':''}" x="${x}" y="48" width="9" height="24" rx="4.500" fill="${i%2?FUR:DARK}"/>`).join('')}<rect x="18" y="26" width="76" height="32" rx="16" fill="${FUR}"/><path d="M38 28v11M50 28v13M62 28v11" stroke="${DARK}" stroke-width="5"/></g>${pestHead(94,28,false)}</svg>`;
+const pestLie=h=>`<svg viewBox="0 0 120 76" aria-hidden="true"><g stroke="${I}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 72C6 44 22 28 56 28s54 18 52 44Z" fill="${FUR}"/><path d="M28 38l5 12M42 32l3 13M57 31v12" stroke="${DARK}" stroke-width="5"/><path d="M14 68q26 9 48-2" fill="none" stroke-width="12"/><path d="M14 68q26 9 48-2" fill="none" stroke="${FUR}" stroke-width="7"/></g>${pestHead(86,42,h)}</svg>`;
+const heart='<svg class="heart" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18C-4 8 4-1 10 5c6-6 14 3 0 13Z" fill="#e23b57" stroke="#fff" stroke-width="1.500"/></svg>';
+const LIE=['Я тут полежу. Гладь.','Эта клетка теперь моя.','Удобное судоку. Мягкое.','Уйду за поглаживания. Торг неуместен.','Ты думал, а я лёг.'];
+const BYE=['Мррр. Ладно, играй.','Сойдёт. Я ещё вернусь.','Гладишь лучше, чем играешь.','Оплата принята.'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let petEnd=-1e4,pest=null,wait=22,pested=false; // pested: в этом раунде уже приходил
+// подсказка за взятку
+const FISH=`<svg viewBox="0 0 44 26" aria-hidden="true"><path d="M3 13Q15-3 31 11L41 3v20L31 15Q15 29 3 13Z" fill="#5cb8e8" stroke="${I}" stroke-width="3" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.200" fill="${I}"/></svg>`;
+const GRUMBLE=['Ладно, но ты мне должен.','Рыба так себе. Подсказка тоже.','Я тебе этого не говорил.','Сажай сюда. И никому ни слова.'];
+let dealT=[],bribes=0;
+function dealStop(){dealT.forEach(clearTimeout);dealT=[];$('deal').hidden=true;document.querySelectorAll('.fly').forEach(f=>f.remove())}
+function pestGone(sec=0){$('lane').innerHTML='';pest=null;wait=sec}
+function pestGo(p,to,then){
+  const W=$('lane').clientWidth,ms=calm?0:Math.max(500,Math.abs(to-p.x)/W*4200);
+  p.x=to;p.el.offsetWidth;p.el.style.transition=`left ${ms}ms linear`;p.el.style.left=to/W*100+'%';
+  setTimeout(()=>{if(pest===p)then()},ms+30);
+}
+function pestCome(){
+  const n=P.n,L=$('lane'),W=L.clientWidth,cell=W/n,free=[...st.keys()].filter(i=>st[i]<2);
+  if(pest||over||!free.length)return;
+  const i=pick(free),w=Math.max(84,cell*2),h=w*76/120,el=document.createElement('button');
+  const y=Math.min(W-h-3,Math.max(3,(Math.floor(i/n)+.5)*cell-h*.55)),x=Math.min(W-w-3,Math.max(3,(i%n+.5)*cell-w/2));
+  el.id='pest';el.innerHTML=pestWalk;el.setAttribute('aria-label','Кот-вредитель. Погладьте его, чтобы он ушёл');el.tabIndex=-1;
+  el.style.cssText=`width:${w/W*100}%;aspect-ratio:120/76;top:${y/W*100}%;left:${-w/W*100}%`;
+  L.append(el);
+  const p=pest={el,x:-w,love:0,px:0,py:0,down:false};
+  pested=true;save();say('Кто-то идёт…');
+  pestGo(p,x,()=>{el.className='lie';el.tabIndex=0;el.innerHTML=pestLie(false);say(pick(LIE))});
+  const pet=(a,cx,cy)=>{
+    if(pest!==p||!el.classList.contains('lie'))return;
+    if(!p.love){el.innerHTML=pestLie(true);el.classList.add('purr');say('Мррррр…')}
+    const old=Math.floor(p.love/20);p.love+=a;
+    if(Math.floor(p.love/20)>old){buzz('purr');
+      const b=L.getBoundingClientRect(),t=document.createElement('div');t.innerHTML=heart;const s=t.firstChild;
+      s.style.left=cx-b.left+'px';s.style.top=cy-b.top+'px';L.append(s);setTimeout(()=>s.remove(),1000)}
+    if(p.love>=100){petEnd=performance.now();el.className='';el.tabIndex=-1;el.innerHTML=pestWalk;say(pick(BYE));pestGo(p,L.clientWidth+w,()=>pestGone())}
+  };
+  el.onpointerdown=e=>{e.preventDefault();p.down=true;p.px=e.clientX;p.py=e.clientY;try{el.setPointerCapture(e.pointerId)}catch(_){}pet(20,e.clientX,e.clientY)};
+  el.onpointermove=e=>{if(!p.down)return;const d=Math.hypot(e.clientX-p.px,e.clientY-p.py);if(d<4)return;p.px=e.clientX;p.py=e.clientY;pet(Math.min(d*.4,12),e.clientX,e.clientY)};
+  el.onpointerup=el.onpointercancel=()=>p.down=false;
+  el.onclick=e=>{if(!e.detail){const b=el.getBoundingClientRect();pet(25,b.left+b.width/2,b.top)}};
+}
+setInterval(()=>{if(!pest&&!pested&&!over&&!document.hidden&&$('oops').hidden&&!dealT.length&&!$('rules').open&&paint<0&&--wait<=0)pestCome()},1000);
+// касания: одиночное, двойное, рисование крестиков пальцем
+let paint=-1,last=-1,lastT=0,dragged=false,from=-1;
+const at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('.c');return c?+c.dataset.i:-1};
+$('board').addEventListener('pointerdown',e=>{
+  if(over||e.button||performance.now()-petEnd<900)return;const i=at(e);if(i<0)return;
+  const now=performance.now();
+  if(i===last&&now-lastT<380&&st[i]<2){hist.length&&(st=hist.pop());last=-1;paint=-1;putCat(i);return}
+  last=i;lastT=now;from=i;dragged=false;
+  if(st[i]>=2){last=-1;paint=-1;return}
+  snap();paint=st[i]?0:1;st[i]=paint;draw();buzz('tick');
+});
+addEventListener('pointermove',e=>{
+  if(paint<0||over)return;const i=at(e);if(i<0||i===from)return;
+  last=-1;from=i;if(st[i]<2&&st[i]!==paint){st[i]=paint;draw();buzz('tick')}
+});
+const up=()=>{if(paint>=0){paint=-1;save()}};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+$('board').addEventListener('keydown',e=>{
+  const i=+e.target.dataset.i,n=P.n;if(isNaN(i))return;
+  const d={ArrowUp:-n,ArrowDown:n,ArrowLeft:i%n?-1:0,ArrowRight:i%n<n-1?1:0}[e.key];
+  if(d!==undefined){e.preventDefault();if(cells[i+d]){cells[i].tabIndex=-1;cells[i+d].tabIndex=0;cells[i+d].focus()}}
+  else if(e.key===' '){e.preventDefault();if(!over&&st[i]<2){snap();st[i]=st[i]?0:1;draw();save()}}
+  else if(e.key==='Enter'){e.preventDefault();putCat(i)}
+});
+$('oops').onclick=oopsBye;
+$('undo').onclick=()=>{if(over||!hist.length)return;const cur=st;st=hist.pop().map((v,i)=>cur[i]===3?3:v);last=-1;say('');draw();save()};
+$('hint').onclick=()=>{
+  if(over||!hints||dealT.length)return;
+  const D=$('deal'),mug=h=>`<svg viewBox="0 0 62 58">${pestHead(31,32,h)}</svg>`;
+  D.innerHTML=mug(false);D.className='';D.hidden=false;say('Подсказку? Рыбку вперёд.');
+  const at=(ms,f)=>dealT.push(setTimeout(f,ms));
+  at(700,()=>{
+    if(calm)return;
+    const a=$('hint').getBoundingClientRect(),b=D.getBoundingClientRect(),f=document.createElement('div');
+    f.className='fly';f.innerHTML=FISH;document.body.append(f);
+    const x=a.left+a.width/2-22,y=a.top,X=b.left+b.width/2-22,Y=b.top+b.height*.55;
+    f.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${(x+X)/2}px,${Math.min(y,Y)-70}px) rotate(-200deg)`},{transform:`translate(${X}px,${Y}px) rotate(-360deg) scale(.6)`}],{duration:650,easing:'ease-in-out',fill:'forwards'});
+  });
+  at(1350,()=>{document.querySelectorAll('.fly').forEach(f=>f.remove());D.innerHTML=mug(true);D.className='chew';say('Хрум-хрум…')});
+  at(2200,()=>{
+    const left=P.main.map((c,r)=>r*P.n+c).filter(i=>st[i]!==2);
+    D.className='';D.innerHTML=mug(false);
+    if(over||!left.length){dealStop();draw();return}
+    hints--;putCat(pick(left));say(bribes++%3?pick(GRUMBLE):'Ладно, но ты мне должен.');
+    if(over)dealStop();
+  });
+  at(5200,()=>{dealStop();draw()});
+  draw();
+};
+$('help').onclick=()=>openRules();
+$('rulesOk').onclick=()=>$('rules').close();
+$('rules').onclick=e=>{if(e.target===$('rules'))$('rules').close()};
+$('again').onclick=()=>start(false);
+// случайное поле того же размера; прогресс по уровням не меняется
+function randomField(){store.rnd=1e9+Math.floor(Math.random()*3e9);start(false)}
+$('rnd').onclick=randomField;
+for(let n=6;n<=10;n++){const b=document.createElement('button');b.textContent=n;b.dataset.n=n;b.setAttribute('aria-label',`Поле ${n} на ${n}`);b.onclick=()=>{store.size=n;store.rnd=0;start(false)};$('sizes').append(b)}
+function openRules(){$('rules').showModal();$('rules').scrollTop=0}
+const fresh=!store.game;
+start(true);
+if(fresh)openRules();
+cloudLoad();
+</script>
+</body>
+</html>
