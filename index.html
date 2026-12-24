@@ -13,7 +13,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF P
 main{max-width:680px;margin:0 auto;padding:10px 4px 16px;display:flex;flex-direction:column;gap:8px}
 header,.row,#tools{padding:0 8px}
 header{display:flex;align-items:center;gap:12px}
-#help{width:44px;margin-left:auto;font-weight:800;font-size:20px}
+header h1{font-size:22px;line-height:1.1}
+header #level{font-size:15px}
+#cup{width:44px;margin-left:auto;padding:0}
+#cup svg{display:block;margin:auto}
+#help{width:44px;margin-left:-4px;font-weight:800;font-size:20px}
 h1{font-size:24px;margin:0}
 #level{font-size:17px;color:var(--soft);font-weight:600}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -32,6 +36,33 @@ button:disabled{opacity:.45;cursor:default}
 #rules h3{margin:14px 0 4px;font-size:16px}
 #rules ul{margin:0;padding-left:20px;line-height:1.45}
 #rules button{background:var(--accent);color:#fff;font-weight:700;width:100%;margin-top:16px}
+#score{margin:-4px 0 10px;font-size:15px;line-height:1.35}
+#score:empty{display:none}
+#rate{border:0;padding:0;width:min(94vw,440px);height:min(88dvh,680px);border-radius:18px;background:#fff;color:var(--ink);overflow:hidden}
+#rate[open]{display:flex;flex-direction:column}
+#rate::backdrop{background:rgba(38,50,74,.55)}
+#rate header{padding:14px 14px 10px 18px}
+#rate h2{margin:0;font-size:22px}
+#rate button{background:#e9eef5;font-weight:700;font-size:15px}
+#rate button[aria-pressed=true]{background:var(--accent);color:#fff}
+#rateX{width:44px;margin-left:auto}
+#tabs,#rateN{display:grid;gap:6px;padding:0 14px 8px;grid-template-columns:repeat(3,1fr)}
+#rateN{grid-template-columns:repeat(5,1fr)}
+#rateN[hidden]{display:none}
+#rows{list-style:none;margin:0;padding:0 14px;flex:1;overflow-y:auto;overscroll-behavior:contain}
+.line{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:12px;font-size:16px}
+.line span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.line b{font-variant-numeric:tabular-nums}
+.line.me{background:#fdeeb3}
+.line i{font-style:normal;font-weight:800;color:var(--soft)}
+.line .m{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--ink)}
+.note{padding:28px 14px;text-align:center;line-height:1.45;color:var(--soft)}
+#mine{padding:8px 14px 0}
+#mine:empty{display:none}
+#rate footer{padding:10px 18px 14px;font-size:14px;line-height:1.35;color:var(--soft)}
+#rate label{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:16px}
+#rate label[hidden]{display:none}
+#rate input{width:22px;height:22px;accent-color:var(--accent)}
 #found{display:flex;justify-content:center;gap:4px}
 #found svg{width:28px;height:28px;opacity:.38;transition:opacity .2s}
 #found svg.on{opacity:1}
@@ -102,21 +133,31 @@ button:disabled{opacity:.45;cursor:default}
 </head>
 <body>
 <main>
-<header><h1>Мяудоку</h1><span id="level"></span><button id="help" aria-label="Правила">?</button></header>
+<header><div><h1>Мяудоку</h1><span id="level"></span></div><button id="cup" aria-label="Рейтинг"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><path d="M8 4h12v8a6 6 0 0 1-12 0ZM8 6H3c0 5 2 7 5 7M20 6h5c0 5-2 7-5 7M14 18v4M9 24h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="help" aria-label="Правила">?</button></header>
 <div class="row"><div id="sizes" role="group" aria-label="Размер поля"></div><div id="lives" role="img"></div></div>
 <div id="found" aria-hidden="true"></div>
 <div id="wrap"><div id="board"></div>
 <div id="lane"></div>
 <div id="oops" hidden></div>
-<div id="end" hidden><div><span id="endPic"></span><p id="endText"></p><button id="endBtn"></button><button id="share" hidden>Поделиться победой</button></div></div></div>
+<div id="end" hidden><div><span id="endPic"></span><p id="endText"></p><div id="score" role="status"></div><button id="endBtn"></button><button id="share" hidden>Поделиться победой</button></div></div></div>
 <div id="talk"><div id="deal" hidden aria-hidden="true"></div><div id="msg" role="status"></div></div>
 <div id="tools"><button id="undo" aria-label="Отменить ход"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5L4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="hint"></button><button id="again">Заново</button><button id="rnd">Рандом</button></div>
 </main>
+<dialog id="rate" aria-labelledby="rateT">
+<header><h2 id="rateT">Рейтинг</h2><button id="rateX" aria-label="Закрыть">✕</button></header>
+<div id="tabs"><button data-t="week">Неделя</button><button data-t="all">Всё время</button><button data-t="time">Рекорды</button></div>
+<div id="rateN" hidden></div>
+<ol id="rows"></ol>
+<div id="mine"></div>
+<footer><span id="rateInfo"></span><label id="showL" hidden><input type="checkbox" id="showMe">Показывать меня в рейтинге</label></footer>
+</dialog>
 <dialog id="rules" aria-labelledby="rt">
 <h2 id="rt">Как играть</h2>
 <ul><li>По одной кошке на каждый цвет, строку и столбец.</li><li>Кошки не касаются друг друга даже углами.</li><li>Три ошибки, и уровень начинается заново.</li></ul>
 <h3>Управление</h3>
 <ul><li>Касание ставит или убирает крестик, пальцем можно провести по нескольким клеткам.</li><li>Двойное касание сажает кошку.</li><li>«Заново» начинает это же поле с начала.</li><li>«Рандом» даёт случайное поле того же размера. Чтобы вернуться к уровням, нажмите размер вверху.</li></ul>
+<h3>Рейтинг</h3>
+<ul><li>Очков больше за большие поля и скорость, меньше за ошибки и подсказки.</li><li>Каждое поле засчитывается один раз. Время идёт с первого открытия, «Заново» его не сбрасывает.</li><li>Другие игроки видят ваше имя из Telegram. Скрыть себя можно в окне рейтинга.</li></ul>
 <h3>Местные порядки</h3>
 <ul><li>Подсказка стоит одну рыбку. На уровень их три.</li><li>Если кот улёгся на поле, погладьте его.</li></ul>
 <button id="rulesOk">Понятно</button>
@@ -282,6 +323,58 @@ function oopsBye(){clearTimeout(oopsT);$('oops').hidden=true;oopsT=setTimeout(un
 const cross=c=>`<svg class="x ${c}" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`;
 const paw=on=>`<svg class="${on?'':'off'}" viewBox="0 0 40 40" fill="#26324a"><ellipse cx="20" cy="27" rx="10" ry="8"/><circle cx="7" cy="18" r="4"/><circle cx="15" cy="10" r="4.5"/><circle cx="25" cy="10" r="4.5"/><circle cx="33" cy="18" r="4"/></svg>`;
 
+// --- рейтинг: работает, когда игру отдаёт Telegram Serverless
+const srv=tg&&tg.Serverless&&location.hostname.endsWith('.tgcloud.ai')?tg.Serverless:null;
+const api=(name,input)=>new Promise((ok,no)=>{const t=setTimeout(()=>no({type:'TIMEOUT'}),12000);srv.call(name,input,(e,v)=>{clearTimeout(t);e?no(e):ok(v)})});
+const boardId=()=>store.rnd?{n:store.size,rnd:store.rnd}:{n:store.size,level:lvl()};
+const num=v=>v.toLocaleString('ru-RU');
+const clock=ms=>{const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=String(t%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+// ошибки и подсказки копятся на поле, даже если начать его заново
+const tally=()=>{const k=JSON.stringify(boardId());store.tally=store.tally||{};
+  if(!store.tally[k]){const old=Object.keys(store.tally);if(old.length>40)delete store.tally[old[0]];store.tally[k]={miss:0,hints:0}}
+  return store.tally[k]};
+let startP=null,startKey='';
+function runStart(){if(!srv)return;const b=boardId(),k=JSON.stringify(b);if(k===startKey)return;startKey=k;startP=api('start',b);startP.catch(()=>{if(startKey===k)startKey=''})}
+async function runFinish(){
+  const box=$('score');box.textContent='';if(!srv)return;
+  const b=boardId(),k=JSON.stringify(b),mine=()=>JSON.stringify(boardId())===k&&over;
+  box.textContent='Считаем очки…';
+  try{
+    if(startP&&startKey===k)await startP;
+    const v=await api('finish',{...b,...tally()});if(!mine())return;
+    box.textContent=`${clock(v.ms)} · ${num(v.points)} очков${v.fresh?'':' (уже засчитано)'}`+(v.week&&v.week.rank?`. Место за неделю: ${v.week.rank}`:'');
+  }catch(e){if(!mine())return;
+    const c=e&&e.parameters&&e.parameters.code;
+    box.textContent=c==='TOO_FAST'?'Слишком быстро. Коты не верят, очков не будет.':c==='NO_RUN'?'Не засчитано: в начале поля не было связи.':'Не засчитано: нет связи с рейтингом.'}
+}
+let rTab='week',rN=8,rReq=0;
+const MEDAL=['#ffd23f','#c9ced8','#e8a56b'];
+function line(x,val){
+  const d=document.createElement('div');d.className='line'+(x.me?' me':'');
+  const a=document.createElement('i'),n=document.createElement('span'),v=document.createElement('b');
+  a.textContent=x.rank||'–';if(x.rank<=3&&x.rank){a.className='m';a.style.background=MEDAL[x.rank-1]}
+  n.textContent=x.name;v.textContent=val(x.v);d.append(a,n,v);return d;
+}
+function note(t){const li=document.createElement('li');li.className='note';li.textContent=t;$('rows').replaceChildren(li);return li}
+async function rateLoad(extra={}){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===rTab));
+  document.querySelectorAll('#rateN button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===rN));
+  $('rateN').hidden=rTab!=='time';$('mine').replaceChildren();
+  $('rateInfo').textContent=rTab==='time'?`Лучшее время на поле ${rN}×${rN} без ошибок и подсказок.`:rTab==='week'?'Сумма очков с понедельника. Потом счёт начинается заново.':'Сумма очков за всё время.';
+  if(!srv){
+    const li=note('Рейтинг работает в Telegram. Откройте игру через бота ');
+    const a=document.createElement('a');a.href=BOT;a.target='_blank';a.rel='noopener';a.textContent='@meowdoku_cats_bot';li.append(a);return}
+  const q=++rReq;note('Коты пересчитывают очки…');
+  try{
+    const d=await api('top',{tab:rTab,n:rN,...extra});if(q!==rReq)return;
+    const val=rTab==='time'?clock:num;
+    if(d.rows.length)$('rows').replaceChildren(...d.rows.map(x=>{const li=document.createElement('li');li.append(line(x,val));return li}));
+    else note(rTab==='time'?'Рекордов пока нет. Пройдите поле без ошибок и подсказок.':'Пока пусто. Решите поле и станьте первым.');
+    if(d.me&&!d.rows.some(x=>x.me))$('mine').append(line({rank:d.hidden?null:d.me.rank,name:d.hidden?'Вы (скрыты)':'Вы',v:d.me.v,me:true},val));
+    $('showMe').checked=!d.hidden;$('showL').hidden=false;
+  }catch(e){if(q===rReq)note('Не удалось загрузить рейтинг. Проверьте связь и откройте его ещё раз.')}
+}
+
 // клетка: 0 пусто, 1 крестик, 2 кошка, 3 ошибка
 let store={size:8,levels:{},game:null};
 try{const s=JSON.parse(localStorage.getItem('meowdoku2'));if(s&&s.levels&&s.size>=6&&s.size<=10)store=s}catch(e){}
@@ -309,7 +402,7 @@ function start(resume){
   const g=store.game,ok=resume&&g&&g.size===n&&g.level===lvl()&&(g.rnd||0)===rnd&&g.st.length===n*n&&g.lives>0;
   st=ok?g.st:Array(n*n).fill(0);lives=ok?g.lives:3;hints=ok?g.hints:3;
   clearTimeout(oopsT);clearTimeout(stareT);dealStop();hist=[];over=false;last=-1;pested=!!(ok&&g.pested);clearTimeout(winT);pestGone(15+Math.random()*40);$('end').hidden=$('oops').hidden=true;say('');
-  build();draw();intro();finish();save();
+  build();draw();intro();runStart();finish();save();
 }
 function build(){
   const n=P.n,b=$('board');b.innerHTML='';b.style.gridTemplate=`repeat(${n},minmax(0,1fr))/repeat(${n},minmax(0,1fr))`;
@@ -339,7 +432,7 @@ function putCat(i){
   const n=P.n,r=Math.floor(i/n),c=i%n;
   if(over||st[i]>=2)return;
   if(P.main[r]!==c){
-    st[i]=3;lives--;say('Шшш! Здесь кошке не место');draw();lostLife();buzz('bad');
+    st[i]=3;lives--;tally().miss++;say('Шшш! Здесь кошке не место');draw();lostLife();buzz('bad');
     if(!lives){over=true;pestGone();stare(i,()=>end(false))}else stare(i,()=>{if(!over)oops()});
   }else{
     snap();st[i]=2;
@@ -351,6 +444,7 @@ function finish(){if(!over&&P.main.every((c,r)=>st[r*P.n+c]===2)){
   over=true;pestGone();clearTimeout(oopsT);clearTimeout(stareT);$('oops').hidden=true;unstare();
   setTimeout(()=>{if(over){party();buzz('win')}},0);winT=setTimeout(()=>end(true),calm?300:2000)}}
 function end(win){
+  $('score').textContent='';if(win)runFinish();
   clearTimeout(oopsT);clearTimeout(stareT);unstare();
   pestGone();$('oops').hidden=true;$('endPic').innerHTML=win?meme(WIN,'win'):meme(LOSE,'lose');
   $('endText').textContent=win?'Все кошки на местах!':'Попытки закончились';
@@ -433,7 +527,7 @@ function pestCome(){
   el.onpointerup=el.onpointercancel=()=>p.down=false;
   el.onclick=e=>{if(!e.detail){const b=el.getBoundingClientRect();pet(25,b.left+b.width/2,b.top)}};
 }
-setInterval(()=>{if(!pest&&!pested&&!over&&!document.hidden&&$('oops').hidden&&!dealT.length&&!$('rules').open&&paint<0&&--wait<=0)pestCome()},1000);
+setInterval(()=>{if(!pest&&!pested&&!over&&!document.hidden&&$('oops').hidden&&!dealT.length&&!$('rules').open&&!$('rate').open&&paint<0&&--wait<=0)pestCome()},1000);
 // касания: одиночное, двойное, рисование крестиков пальцем
 let paint=-1,last=-1,lastT=0,dragged=false,from=-1;
 const at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('.c');return c?+c.dataset.i:-1};
@@ -477,12 +571,18 @@ $('hint').onclick=()=>{
     const left=P.main.map((c,r)=>r*P.n+c).filter(i=>st[i]!==2);
     D.className='';D.innerHTML=mug(false);
     if(over||!left.length){dealStop();draw();return}
-    hints--;putCat(pick(left));say(bribes++%3?pick(GRUMBLE):'Ладно, но ты мне должен.');
+    hints--;tally().hints++;putCat(pick(left));say(bribes++%3?pick(GRUMBLE):'Ладно, но ты мне должен.');
     if(over)dealStop();
   });
   at(5200,()=>{dealStop();draw()});
   draw();
 };
+$('cup').onclick=()=>{rN=store.size;$('rate').showModal();rateLoad()};
+$('rateX').onclick=()=>$('rate').close();
+$('rate').onclick=e=>{if(e.target===$('rate'))$('rate').close()};
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){rTab=t;rateLoad()}};
+for(let n=6;n<=10;n++){const b=document.createElement('button');b.textContent=n;b.dataset.n=n;b.setAttribute('aria-label',`Поле ${n} на ${n}`);b.onclick=()=>{rN=n;rateLoad()};$('rateN').append(b)}
+$('showMe').onchange=()=>rateLoad({hidden:!$('showMe').checked});
 $('help').onclick=()=>openRules();
 $('rulesOk').onclick=()=>$('rules').close();
 $('rules').onclick=e=>{if(e.target===$('rules'))$('rules').close()};
