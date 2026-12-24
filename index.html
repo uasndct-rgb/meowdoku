@@ -131,6 +131,23 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes heart{to{transform:translateY(-46px) scale(1.3);opacity:0}}
 @media(prefers-reduced-motion:reduce){#pest img{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.pop,.x,#end:not([hidden])>div,#oops .meme,.turn,#deal,#deal.chew img{animation:none}}
+/* настройки */
+#help{padding:0}#help svg{display:block;margin:auto}
+#set{border:0;border-radius:18px;padding:16px 18px 18px;width:min(92vw,400px);background:#fff;color:var(--ink)}
+#set::backdrop{background:rgba(38,50,74,.55)}
+#set header{padding:0 0 8px}
+#set h2{margin:0;font-size:22px}
+#set button{background:#e9eef5;font-weight:700}
+#setX{width:44px;margin-left:auto}
+#set label{display:flex;align-items:center;gap:14px;min-height:56px;cursor:pointer}
+#set label span{flex:1;font-size:17px;font-weight:600;line-height:1.3}
+#set small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+#set input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:52px;height:32px;border-radius:16px;background:#8b94a8;position:relative;cursor:pointer;transition:background .15s}
+#set input::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+#set input:checked{background:#2f8a3e}
+#set input:checked::after{transform:translateX(20px)}
+#set input:focus-visible{outline:3px solid #2b6fd6;outline-offset:2px}
+#setR{width:100%;margin-top:14px}
 /* выбор уровня */
 main>header{gap:8px}
 main>header h1{font-size:20px}
@@ -165,7 +182,7 @@ main>header #level{flex:0 1 auto;margin-right:auto;padding:0 11px;color:var(--in
 </head>
 <body>
 <main>
-<header><h1>Мяудоку</h1><button id="level"></button><button id="cup" aria-label="Рейтинг"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><path d="M8 4h12v8a6 6 0 0 1-12 0ZM8 6H3c0 5 2 7 5 7M20 6h5c0 5-2 7-5 7M14 18v4M9 24h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="help" aria-label="Правила">?</button></header>
+<header><h1>Мяудоку</h1><button id="level"></button><button id="cup" aria-label="Рейтинг"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><path d="M8 4h12v8a6 6 0 0 1-12 0ZM8 6H3c0 5 2 7 5 7M20 6h5c0 5-2 7-5 7M14 18v4M9 24h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="help" aria-label="Настройки"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><path d="M4 8h9M20 8h4M4 20h4M15 20h9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16.5" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="11.5" cy="20" r="3.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button></header>
 <div class="row"><div id="sizes" role="group" aria-label="Размер поля"></div><div id="lives" role="img"></div></div>
 <div id="found" aria-hidden="true"></div>
 <div id="wrap"><div id="board"></div>
@@ -190,6 +207,11 @@ main>header #level{flex:0 1 auto;margin-right:auto;padding:0 11px;color:var(--in
 <div id="lvG"></div>
 <button id="lvR">Случайное поле</button>
 </dialog>
+<dialog id="set" aria-labelledby="setT">
+<header><h2 id="setT">Настройки</h2><button id="setX" aria-label="Закрыть">✕</button></header>
+<label><span>Кот-вредитель<small>Приходит полежать на поле, один раз за уровень</small></span><input type="checkbox" role="switch" id="setPest"></label>
+<button id="setR">Как играть</button>
+</dialog>
 <dialog id="rules" aria-labelledby="rt">
 <h2 id="rt">Как играть</h2>
 <ul><li>По одной кошке на каждый цвет, строку и столбец.</li><li>Кошки не касаются друг друга даже углами.</li><li>Три ошибки, и уровень начинается заново.</li></ul>
@@ -198,7 +220,7 @@ main>header #level{flex:0 1 auto;margin-right:auto;padding:0 11px;color:var(--in
 <h3>Рейтинг</h3>
 <ul><li>Очков больше за большие поля и скорость, меньше за ошибки и подсказки.</li><li>Каждое поле засчитывается один раз. Время идёт с первого открытия, «Заново» его не сбрасывает.</li><li>Другие игроки видят ваше имя из Telegram. Скрыть себя можно в окне рейтинга.</li></ul>
 <h3>Местные порядки</h3>
-<ul><li>Подсказка стоит одну рыбку. На уровень их три.</li><li>Если кот улёгся на поле, погладьте его.</li></ul>
+<ul><li>Подсказка стоит одну рыбку. На уровень их три.</li><li>Если кот улёгся на поле, погладьте его. Отключить его можно в настройках.</li></ul>
 <button id="rulesOk">Понятно</button>
 </dialog>
 <script>
@@ -409,7 +431,7 @@ function cloudLoad(){
     if(lvl()!==was&&!store.rnd)start(false);else save();
   });
 }
-function save(){cloudSave();store.game={size:store.size,level:lvl(),rnd:store.rnd||0,st,lives,hints,pested};try{localStorage.setItem('meowdoku2',JSON.stringify(store))}catch(e){}}
+function save(){cloudSave();store.game={size:store.size,level:lvl(),rnd:store.rnd||0,st,lives,hints};try{localStorage.setItem('meowdoku2',JSON.stringify(store))}catch(e){}}
 function say(t){$('msg').textContent=t}
 function start(resume){
   const n=store.size;
@@ -417,7 +439,7 @@ function start(resume){
   P=generate(n,rnd||n*100003+lvl()*7919);
   const g=store.game,ok=resume&&g&&g.size===n&&g.level===lvl()&&(g.rnd||0)===rnd&&g.st.length===n*n&&g.lives>0;
   st=ok?g.st:Array(n*n).fill(0);lives=ok?g.lives:3;hints=ok?g.hints:3;
-  clearTimeout(oopsT);clearTimeout(stareT);dealStop();hist=[];over=false;last=-1;pested=!!(ok&&g.pested);clearTimeout(winT);pestGone(15+Math.random()*40);$('end').hidden=$('oops').hidden=true;say('');
+  clearTimeout(oopsT);clearTimeout(stareT);dealStop();hist=[];over=false;last=-1;pested=!!tally().pest;clearTimeout(winT);pestGone(15+Math.random()*40);$('end').hidden=$('oops').hidden=true;say('');
   build();draw();intro();runStart();finish();save();
 }
 function build(){
@@ -521,7 +543,7 @@ function pestCome(){
   el.style.cssText=`width:${w/W*100}%;aspect-ratio:1;top:${y/W*100}%;left:${-w/W*100}%`;
   L.append(el);
   const p=pest={el,x:-w,love:0,px:0,py:0,down:false};
-  pested=true;save();say('Кто-то идёт…');
+  pested=tally().pest=true;save();say('Кто-то идёт…');
   pestGo(p,x,()=>{el.className='lie';el.tabIndex=0;el.innerHTML=pic('p');say(pick(LIE))});
   const pet=(a,cx,cy)=>{
     if(pest!==p||!el.classList.contains('lie'))return;
@@ -537,7 +559,7 @@ function pestCome(){
   el.onpointerup=el.onpointercancel=()=>p.down=false;
   el.onclick=e=>{if(!e.detail){const b=el.getBoundingClientRect();pet(25,b.left+b.width/2,b.top)}};
 }
-setInterval(()=>{if(!pest&&!pested&&!over&&!document.hidden&&$('oops').hidden&&!dealT.length&&!$('rules').open&&!$('rate').open&&!$('lv').open&&paint<0&&--wait<=0)pestCome()},1000);
+setInterval(()=>{if(!pest&&!pested&&!store.noPest&&!$('set').open&&!over&&!document.hidden&&$('oops').hidden&&!dealT.length&&!$('rules').open&&!$('rate').open&&!$('lv').open&&paint<0&&--wait<=0)pestCome()},1000);
 // касания: одиночное, двойное, рисование крестиков пальцем
 let paint=-1,last=-1,lastT=0,dragged=false,from=-1;
 const at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('.c');return c?+c.dataset.i:-1};
@@ -610,7 +632,11 @@ $('rate').onclick=e=>{if(e.target===$('rate'))$('rate').close()};
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){rTab=t;rateLoad()}};
 for(let n=6;n<=10;n++){const b=document.createElement('button');b.textContent=n;b.dataset.n=n;b.setAttribute('aria-label',`Поле ${n} на ${n}`);b.onclick=()=>{rN=n;rateLoad()};$('rateN').append(b)}
 $('showMe').onchange=()=>rateLoad({hidden:!$('showMe').checked});
-$('help').onclick=()=>openRules();
+$('help').onclick=()=>{$('setPest').checked=!store.noPest;$('set').showModal()};
+$('setPest').onchange=()=>{store.noPest=!$('setPest').checked;if(store.noPest&&pest){pestGone();say('')}save()};
+$('setX').onclick=()=>$('set').close();
+$('set').onclick=e=>{if(e.target===$('set'))$('set').close()};
+$('setR').onclick=()=>{$('set').close();openRules()};
 $('rulesOk').onclick=()=>$('rules').close();
 $('rules').onclick=e=>{if(e.target===$('rules'))$('rules').close()};
 $('again').onclick=()=>start(false);
