@@ -64,13 +64,14 @@ button:disabled{opacity:.45;cursor:default}
 #rate label[hidden]{display:none}
 #rate input{width:22px;height:22px;accent-color:var(--accent)}
 #found{display:flex;justify-content:center;gap:4px}
-#found svg{width:28px;height:28px;opacity:.38;transition:opacity .2s}
-#found svg.on{opacity:1}
+#found img{width:30px;height:30px;opacity:.35;transition:opacity .2s}
+#found img.on{opacity:1}
 #wrap{position:relative;width:min(100%,max(300px,calc(100dvh - 296px)));margin:0 auto}
 #board{display:grid;background:#fff;padding:5px;gap:3px;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;aspect-ratio:1}
 .c{min-height:0;min-width:0;padding:0;border-radius:7px;display:flex;align-items:center;justify-content:center;border:0}
 .c:focus-visible{outline-offset:-4px}
-.c svg{width:94%;height:94%;pointer-events:none;display:block}
+.c svg,.c img{width:100%;height:100%;pointer-events:none;display:block}
+.c{position:relative}
 .c .x{width:42%;height:42%;opacity:.6}
 .c .bad{opacity:1;color:var(--bad);width:58%;height:58%}
 .pop{animation:pop .5s ease-out;transform-origin:50% 100%}
@@ -87,10 +88,10 @@ button:disabled{opacity:.45;cursor:default}
 #party i{position:absolute;top:-30px}#party svg{width:100%;height:100%;display:block}
 #talk{min-height:58px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 8px}
 #msg{text-align:center;font-weight:600;font-size:16px;line-height:1.25}
-#deal{flex:none;width:62px;height:58px;animation:rise .3s ease-out}
+#deal{flex:none;width:58px;height:58px;animation:rise .3s ease-out}
 #deal[hidden]{display:none}
-#deal svg{width:100%;height:100%;display:block}
-#deal.chew svg{animation:chew .22s ease-in-out infinite alternate;transform-origin:50% 100%}
+#deal img{width:100%;height:100%;object-fit:contain;display:block}
+#deal.chew img{animation:chew .22s ease-in-out infinite alternate;transform-origin:50% 100%}
 #deal:not([hidden])+#msg{background:#fff;border-radius:14px;padding:9px 14px;text-align:left}
 .fly{position:fixed;left:0;top:0;width:44px;height:26px;z-index:5;pointer-events:none}
 .turn{animation:turn .35s ease-in-out}
@@ -109,26 +110,27 @@ button:disabled{opacity:.45;cursor:default}
 #oops .meme{width:min(80%,290px);box-shadow:0 10px 30px rgba(38,50,74,.45);transform:rotate(-3deg)}
 #end p{font-size:18px;font-weight:700;margin:10px 0}
 #end button{background:var(--accent);color:#fff;font-weight:700;width:100%}
-#end #share{background:#e9eef5;color:var(--ink);margin-top:8px}
+#end #share[hidden]{display:none}
+#end #share{display:block;line-height:44px;border-radius:12px;font-weight:700;text-decoration:none;background:#e9eef5;color:var(--ink);margin-top:8px}
 .meme{position:relative;aspect-ratio:1/.92;border-radius:12px;overflow:hidden}
 .meme svg{width:100%;height:100%;display:block}
+.meme img{position:absolute;left:15%;top:11%;width:70%;height:auto;filter:drop-shadow(0 8px 10px rgba(38,50,74,.3))}
 .meme b{position:absolute;left:8px;right:8px;text-align:center;font:900 22px/1.08 Impact,"Arial Narrow","Roboto Condensed",sans-serif;text-transform:uppercase;color:#fff;-webkit-text-stroke:5px #1b1f2b;paint-order:stroke fill;text-wrap:balance}
 .meme b:first-of-type{top:8px}.meme b:last-of-type{bottom:8px}
 #lane{position:absolute;inset:0;overflow:hidden;border-radius:14px;pointer-events:none;z-index:1}
 #pest{position:absolute;padding:0;background:none;min-height:0;border-radius:40%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#pest svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(38,50,74,.35))}
+#pest img{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(38,50,74,.35))}
 #pest.lie{pointer-events:auto;cursor:grab}
-#pest.lie svg{animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 100%}
-#pest.purr svg{animation:purr .12s linear infinite}
-#pest .leg{animation:leg .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
-#pest .leg.b{animation-direction:alternate-reverse}
+#pest.lie img{rotate:-9deg;animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 100%}
+#pest.purr img{animation:purr .12s linear infinite}
+#pest .hop{animation:hop .42s ease-in-out infinite;transform-origin:50% 100%}
 .heart{position:absolute;width:20px;height:20px;margin:-10px;animation:heart 1s ease-out forwards}
 @keyframes breathe{50%{transform:scale(1.03,.96)}}
 @keyframes purr{0%{transform:translateX(-1px)}100%{transform:translateX(1px)}}
-@keyframes leg{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes hop{0%,100%{transform:scale(1.1,.86)}50%{transform:translateY(-22%) rotate(7deg) scale(.95,1.06)}}
 @keyframes heart{to{transform:translateY(-46px) scale(1.3);opacity:0}}
-@media(prefers-reduced-motion:reduce){#pest svg,#pest .leg{animation:none!important}}
-@media(prefers-reduced-motion:reduce){.pop,.x,#end:not([hidden])>div,#oops .meme,.turn,#deal,#deal.chew svg{animation:none}}
+@media(prefers-reduced-motion:reduce){#pest img{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.pop,.x,#end:not([hidden])>div,#oops .meme,.turn,#deal,#deal.chew img{animation:none}}
 </style>
 </head>
 <body>
@@ -139,7 +141,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="wrap"><div id="board"></div>
 <div id="lane"></div>
 <div id="oops" hidden></div>
-<div id="end" hidden><div><span id="endPic"></span><p id="endText"></p><div id="score" role="status"></div><button id="endBtn"></button><button id="share" hidden>Поделиться победой</button></div></div></div>
+<div id="end" hidden><div><span id="endPic"></span><p id="endText"></p><div id="score" role="status"></div><button id="endBtn"></button><a id="share" target="_blank" rel="noopener" hidden>Поделиться победой</a></div></div></div>
 <div id="talk"><div id="deal" hidden aria-hidden="true"></div><div id="msg" role="status"></div></div>
 <div id="tools"><button id="undo" aria-label="Отменить ход"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5L4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="hint"></button><button id="again">Заново</button><button id="rnd">Рандом</button></div>
 </main>
@@ -242,68 +244,39 @@ function generate(n,seed){
 const $=id=>document.getElementById(id);
 const COL=['#f3a261','#8fd0f5','#f5dc6b','#a99be8','#8fd694','#f49ac1','#5fb8ae','#e87d74','#c9ced8','#7f9be0'];
 const NAMES=['оранжевый','голубой','жёлтый','сиреневый','зелёный','розовый','бирюзовый','красный','серый','синий'];
-// у каждого цвета свой кот: глаза, рот и аксессуар
-const I='#26324a',ball=(x,y,R,px,py,pr)=>`<circle cx="${x}" cy="${y}" r="${R}" fill="#fff" stroke="${I}" stroke-width="3"/><circle cx="${px}" cy="${py}" r="${pr}" fill="${I}"/>`;
-const ln=(d,w=4,f='none')=>`<path d="${d}" fill="${f}" stroke="${I}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const tongue=(x,y)=>`<path d="M${x-6} ${y}h12v9a6 6 0 0 1-12 0Z" fill="#f0728a" stroke="${I}" stroke-width="3" stroke-linejoin="round"/>`;
-const nose='<path d="M45 59h10l-5 6Z" fill="#e8788a"/>';
-const FACES=[
- // косоглазый с языком
- ball(34,46,13,41,50,5)+ball(66,46,13,59,42,5)+nose+ln('M38 70q12 6 24 0')+tongue(56,72),
- // в шоке
- ball(33,45,14,33,45,3)+ball(67,45,14,67,45,3)+nose+`<ellipse cx="50" cy="77" rx="8" ry="10" fill="#8c2f45" stroke="${I}" stroke-width="3"/>`,
- // крутой в очках
- ln('M16 40h68',5)+ln('M20 40h26v6q-2 12-13 12t-13-12Z',3,I)+ln('M54 40h26v6q-2 12-13 12t-13-12Z',3,I)+'<path d="M26 45l7 0M60 45l7 0" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'+nose+ln('M42 73q12 5 20-6'),
- // сонный, слюнка
- ln('M24 48q10 8 20 0')+ln('M56 48q10 8 20 0')+nose+ln('M42 73q8-5 16 0')+`<path d="M58 74q7 11 0 13t-3-6Z" fill="#7cc8f5" stroke="${I}" stroke-width="2"/>`,
- // злюка
- ball(34,50,10,37,51,5)+ball(66,50,10,63,51,5)+ln('M20 33l24 11M80 33l-24 11',6)+nose+ln('M38 78q12-12 24 0')+'<path d="M42 74l3 7 3-9M52 72l3 9 3-7" fill="#fff" stroke="#26324a" stroke-width="2" stroke-linejoin="round"/>',
- // влюблённый
- '<g fill="#e23b57" stroke="#26324a" stroke-width="3" stroke-linejoin="round"><path d="M34 60C14 46 22 32 34 41 46 32 54 46 34 60Z"/><path d="M68 60C48 46 56 32 68 41 80 32 88 46 68 60Z"/></g>'+nose+ln('M38 70q12 16 24 0Z',3,'#8c2f45'),
- // подозрительный с моноклем
- ln('M24 50h20',5)+ln('M22 38l22 4',5)+ball(67,47,14,62,48,5)+ln('M81 50q6 18 0 32',2.5)+nose+ln('M41 75q9-6 18 0'),
- // хохочет до слёз
- ln('M24 42l18 7-18 7M76 42l-18 7 18 7',5)+nose+ln('M32 68h36q-2 20-18 20T32 68Z',3,'#8c2f45')+'<ellipse cx="50" cy="83" rx="8" ry="4" fill="#f0728a"/><path d="M18 58q-9 11-2 14t6-8ZM82 58q9 11 2 14t-6-8Z" fill="#7cc8f5" stroke="#26324a" stroke-width="2"/>',
- // закатил глаза
- ball(34,47,13,36,39,5)+ball(66,47,13,68,39,5)+ln('M20 41h28M52 41h28',4)+nose+ln('M40 74h20'),
- // усатый джентльмен
- ball(34,46,10,34,46,5)+ball(66,46,10,66,46,5)+nose+ln('M50 68c-6-6-14-3-17 2-3 4-9 3-11-1 0 11 18 14 28 5 10 9 28 6 28-5-2 4-8 5-11 1-3-5-11-8-17-2Z',2,I)
-];
-// осуждающий взгляд в сторону ошибки: dx, dy от -1 до 1
-const judge=(k,dx,dy)=>`<g transform="translate(${dx*7} ${dy*3})">${ball(34,47,13,34+dx*7,49+dy*5,5)+ball(66,47,13,66+dx*7,49+dy*5,5)}<path d="M20 45a14 14 0 0 1 28 0ZM52 45a14 14 0 0 1 28 0Z" fill="#e9dcc6" stroke="${I}" stroke-width="3" stroke-linejoin="round"/>${k===2?'<g transform="translate(0 20)">'+ln('M16 40h68',4)+ln('M22 40h22v5q-2 9-11 9t-11-9ZM56 40h22v5q-2 9-11 9t-11-9Z',3,I)+'</g>':nose}${k===9?ln('M50 68c-6-6-14-3-17 2-3 4-9 3-11-1 0 11 18 14 28 5 10 9 28 6 28-5-2 4-8 5-11 1-3-5-11-8-17-2Z',2,I):ln('M40 78q10-7 20 0')}</g>`;
-const head=(k,face=k)=>`<g stroke="${I}" stroke-width="4" stroke-linejoin="round"><path d="M12 58C8 36 12 18 17 9c9 3 17 10 22 18h22c5-8 13-15 22-18 5 9 9 27 5 49 0 24-15 35-38 35S12 82 12 58Z" fill="#fffaf0"/><path d="M59 27h2c5-8 13-15 22-18 5 9 9 27 5 49-16 4-31-9-29-31Z" fill="${COL[k]}"/></g><g stroke="${I}" stroke-width="3" stroke-linecap="round"><path d="M3 62l13 2M4 75l13-3M97 62l-13 2M96 75l-13-3"/></g>${typeof face==='string'?face:FACES[face]}`;
-const cat=(k,cls='')=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${head(k)}</svg>`;
-// мемы: [лицо, цвет, реквизит, верхняя строка, нижняя строка]
-const PROPS={
- crown:`<path d="M122 93l-7-34 20 14 15-22 15 22 20-14-7 34Z" fill="#ffd23f" stroke="${I}" stroke-width="4" stroke-linejoin="round"/>`,
- box:`<path d="M62 196h176l-12 84H74Z" fill="#c99058" stroke="${I}" stroke-width="4" stroke-linejoin="round"/><path d="M62 196l-26 24 32 12M238 196l26 24-32 12" fill="#dcab76" stroke="${I}" stroke-width="4" stroke-linejoin="round"/>`,
- fish:`<g stroke="${I}" stroke-width="4" stroke-linejoin="round"><path d="M196 214q30-32 62 0l20-16v34l-20-16q-32 30-62-2Z" fill="#5cb8e8"/><circle cx="212" cy="211" r="3" fill="${I}"/></g>`,
- laptop:`<path d="M92 196h116l10 66H82Z" fill="#c9ced8" stroke="${I}" stroke-width="4" stroke-linejoin="round"/><circle cx="150" cy="230" r="9" fill="${I}"/>`,
- none:''};
+// картинки: 0–9 коты по цветам, 0j–9j осуждают, p и ph: вредитель хмурый и довольный
+const I='#26324a';
+const pic=(n,cls='',style='')=>`<img class="${cls}" src="cats/${n}.webp" alt="" draggable="false" style="${style}">`;
+const cat=(k,cls)=>pic(k,cls);
+const preload=[...Array(10).keys()].flatMap(k=>[k,k+'j']).concat('p','ph').map(n=>{const i=new Image();i.src=`cats/${n}.webp`;return i});
+// мемы: [картинка, верхняя строка, нижняя строка]
 const LOSE=[
- [1,1,'none','Когда был уверен','на 200%'],
- [8,8,'none','Я же говорил','не туда'],
- [6,6,'laptop','Так, я изучил вопрос','это не та клетка'],
- [4,4,'none','Кто меня сюда','посадил?!'],
- [0,0,'box','План был','надёжный как коробка'],
- [3,3,'none','Разбудите, когда','научитесь считать'],
- [7,5,'none','Он реально','нажал сюда'],
- [9,9,'none','Сударь,','вы промахнулись']];
+ [1,'Когда был уверен','на 200%'],
+ [8,'Я же говорил','не туда'],
+ ['6j','Так, я изучил вопрос','это не та клетка'],
+ [4,'Кто меня сюда','посадил?!'],
+ [0,'План был','надёжный как коробка'],
+ [3,'Разбудите, когда','научитесь считать'],
+ [7,'Он реально','нажал сюда'],
+ ['9j','Сударь,','вы промахнулись'],
+ ['0j','Я не злюсь','я запоминаю'],
+ ['5j','Любовь прошла','после этого хода']];
 const WIN=[
- [2,2,'none','Даже не вспотел','изи'],
- [9,9,'crown','Рождён','чтобы сидеть в клетке'],
- [5,5,'fish','Все по местам','где моя рыба?'],
- [7,7,'none','Головоломка:','«я сложная»'],
- [0,4,'crown','IQ вырос','мозг не заметил'],
- [2,6,'laptop','Работаю','главным по котам'],
- [3,3,'box','Все коты сидят','можно и поспать'],
- [1,0,'fish','Оно что,','сошлось?!']];
+ [2,'Даже не вспотел','изи'],
+ [9,'Рождён','чтобы сидеть в клетке'],
+ [5,'Все по местам','где моя рыба?'],
+ [7,'Головоломка:','«я сложная»'],
+ [0,'IQ вырос','мозг не заметил'],
+ [6,'Работаю','главным по котам'],
+ [3,'Все коты сидят','можно и поспать'],
+ [1,'Оно что,','сошлось?!'],
+ ['8j','Ладно','это было неплохо']];
 const prev={};
 function meme(list,key){
   let i;do i=Math.floor(Math.random()*list.length);while(i===prev[key]);prev[key]=i;
-  const[f,k,p,a,b]=list[i],bg=key==='win'?['#ffcf4a','#ffe08a']:['#ee6a5f','#f58d80'];
+  const[f,a,b]=list[i],bg=key==='win'?['#ffcf4a','#ffe08a']:['#ee6a5f','#f58d80'];
   const rays=[...Array(12)].map((_,j)=>{const t=j*Math.PI/6,q=t+Math.PI/12;return`M150 140L${150+300*Math.cos(t)} ${140+300*Math.sin(t)}L${150+300*Math.cos(q)} ${140+300*Math.sin(q)}Z`}).join('');
-  return `<div class="meme"><svg viewBox="0 0 300 276" aria-hidden="true"><rect width="300" height="276" fill="${bg[0]}"/><path d="${rays}" fill="${bg[1]}"/><g stroke="${I}" stroke-width="4" stroke-linejoin="round"><path d="M212 262q58-10 40-62-6-14-18-6 10 40-28 44Z" fill="${COL[k]}"/><path d="M84 290q-6-92 66-92t66 92Z" fill="#fffaf0"/></g><g transform="translate(76 48) scale(1.48)">${head(k,f)}</g>${PROPS[p]}</svg><b>${a}</b><b>${b}</b></div>`;
+  return `<div class="meme"><svg viewBox="0 0 300 276" aria-hidden="true"><rect width="300" height="276" fill="${bg[0]}"/><path d="${rays}" fill="${bg[1]}"/></svg>${pic(f)}<b>${a}</b><b>${b}</b></div>`;
 }
 let oopsT,stareT;
 const TUT=['Коты всё видели.','Тебя осуждают. Молча.','Неловкая тишина…','Мы ожидали большего.','Они это запомнят.'];
@@ -314,7 +287,7 @@ function stare(bad,then){
   const n=P.n,by=Math.floor(bad/n),bx=bad%n;let any=false;
   cells.forEach((e,i)=>{if(st[i]!==2)return;any=true;
     const dx=bx-i%n,dy=by-Math.floor(i/n),l=Math.hypot(dx,dy)||1,k=P.reg[i];
-    e.dataset.stare=1;e.innerHTML=`<svg class="turn" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(${dx/l*9} 50 60)">${head(k,judge(k,dx/l,dy/l))}</g></svg>`});
+    e.dataset.stare=1;e.innerHTML=pic(k+'j','turn',`rotate:${dx/l*14}deg;translate:${dx/l*8}% ${dy/l*8}%`)});
   if(any)say(pick(TUT));
   stareT=setTimeout(then,any?1500:0);
 }
@@ -457,10 +430,8 @@ function end(win){
   $('endBtn').onclick=()=>{if(win&&store.rnd)return randomField();if(win)store.levels[store.size]=lvl()+1;start(false)};
   $('share').hidden=!win;
   const miss=3-lives,txt=`Все коты рассажены! Поле ${P.n}×${P.n}, ${store.rnd?'случайное':'уровень '+lvl()}, ${miss?'ошибок: '+miss:'без единой ошибки'}. Сможешь лучше?`;
-  $('share').onclick=()=>{
-    const u='https://t.me/share/url?url='+encodeURIComponent(BOT)+'&text='+encodeURIComponent(txt);
-    if(tgv('6.1'))tg.openTelegramLink(u);else window.open(u,'_blank','noopener');
-  };
+  $('share').href='https://t.me/share/url?url='+encodeURIComponent(BOT)+'&text='+encodeURIComponent(txt);
+  $('share').onclick=e=>{if(tgv('6.1')){e.preventDefault();tg.openTelegramLink($('share').href)}};
   $('end').hidden=false;
 }
 // анимации
@@ -486,10 +457,6 @@ function party(){
   setTimeout(()=>b.remove(),4400);
 }
 // кот-вредитель: приходит, ложится на поле и уходит, только если погладить
-const FUR='#8a7466',DARK='#5e4c42';
-const pestHead=(x,y,happy)=>`<g transform="translate(${x} ${y})" stroke="${I}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-19 2c-3-12-1-20 2-26 6 2 9 5 12 9H6c3-4 6-7 12-9 3 6 5 14 2 26 0 11-8 17-19 17S-19 13-19 2Z" fill="${FUR}"/><path d="M-4-14v6M1-14v8M6-14v6" stroke="${DARK}"/>${happy?'<path d="M-12 0q4-6 8 0M5 0q4-6 8 0" fill="none"/>':'<circle cx="-8" cy="-1" r="4.5" fill="#ffe27a"/><circle cx="9" cy="-1" r="4.5" fill="#ffe27a"/><path d="M-14-5h11M4-5h11"/><circle cx="-7" cy="0" r="1" fill="#26324a"/><circle cx="10" cy="0" r="1" fill="#26324a"/>'}<path d="M-3 5h7l-3.500 4Z" fill="#e8788a" stroke="none"/><path d="M-6 ${happy?10:13}q6.500 ${happy?6:-5} 13 0" fill="none"/></g>`;
-const pestWalk=`<svg viewBox="0 0 120 76" aria-hidden="true"><g stroke="${I}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M22 40C4 38 4 20 10 10" fill="none" stroke-width="12"/><path d="M22 40C4 38 4 20 10 10" fill="none" stroke="${FUR}" stroke-width="7"/>${[28,40,66,78].map((x,i)=>`<rect class="leg ${i%2?'b':''}" x="${x}" y="48" width="9" height="24" rx="4.500" fill="${i%2?FUR:DARK}"/>`).join('')}<rect x="18" y="26" width="76" height="32" rx="16" fill="${FUR}"/><path d="M38 28v11M50 28v13M62 28v11" stroke="${DARK}" stroke-width="5"/></g>${pestHead(94,28,false)}</svg>`;
-const pestLie=h=>`<svg viewBox="0 0 120 76" aria-hidden="true"><g stroke="${I}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 72C6 44 22 28 56 28s54 18 52 44Z" fill="${FUR}"/><path d="M28 38l5 12M42 32l3 13M57 31v12" stroke="${DARK}" stroke-width="5"/><path d="M14 68q26 9 48-2" fill="none" stroke-width="12"/><path d="M14 68q26 9 48-2" fill="none" stroke="${FUR}" stroke-width="7"/></g>${pestHead(86,42,h)}</svg>`;
 const heart='<svg class="heart" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18C-4 8 4-1 10 5c6-6 14 3 0 13Z" fill="#e23b57" stroke="#fff" stroke-width="1.500"/></svg>';
 const LIE=['Я тут полежу. Гладь.','Эта клетка теперь моя.','Удобное судоку. Мягкое.','Уйду за поглаживания. Торг неуместен.','Ты думал, а я лёг.'];
 const BYE=['Мррр. Ладно, играй.','Сойдёт. Я ещё вернусь.','Гладишь лучше, чем играешь.','Оплата принята.'];
@@ -510,22 +477,22 @@ function pestGo(p,to,then){
 function pestCome(){
   const n=P.n,L=$('lane'),W=L.clientWidth,cell=W/n,free=[...st.keys()].filter(i=>st[i]<2);
   if(pest||over||!free.length)return;
-  const i=pick(free),w=Math.max(84,cell*2),h=w*76/120,el=document.createElement('button');
-  const y=Math.min(W-h-3,Math.max(3,(Math.floor(i/n)+.5)*cell-h*.55)),x=Math.min(W-w-3,Math.max(3,(i%n+.5)*cell-w/2));
-  el.id='pest';el.innerHTML=pestWalk;el.setAttribute('aria-label','Кот-вредитель. Погладьте его, чтобы он ушёл');el.tabIndex=-1;
-  el.style.cssText=`width:${w/W*100}%;aspect-ratio:120/76;top:${y/W*100}%;left:${-w/W*100}%`;
+  const i=pick(free),w=Math.max(82,cell*2),h=w,el=document.createElement('button');
+  const y=Math.min(W-h-3,Math.max(3,(Math.floor(i/n)+.5)*cell-h/2)),x=Math.min(W-w-3,Math.max(3,(i%n+.5)*cell-w/2));
+  el.id='pest';el.innerHTML=pic('p','hop');el.setAttribute('aria-label','Кот-вредитель. Погладьте его, чтобы он ушёл');el.tabIndex=-1;
+  el.style.cssText=`width:${w/W*100}%;aspect-ratio:1;top:${y/W*100}%;left:${-w/W*100}%`;
   L.append(el);
   const p=pest={el,x:-w,love:0,px:0,py:0,down:false};
   pested=true;save();say('Кто-то идёт…');
-  pestGo(p,x,()=>{el.className='lie';el.tabIndex=0;el.innerHTML=pestLie(false);say(pick(LIE))});
+  pestGo(p,x,()=>{el.className='lie';el.tabIndex=0;el.innerHTML=pic('p');say(pick(LIE))});
   const pet=(a,cx,cy)=>{
     if(pest!==p||!el.classList.contains('lie'))return;
-    if(!p.love){el.innerHTML=pestLie(true);el.classList.add('purr');say('Мррррр…')}
+    if(!p.love){el.innerHTML=pic('ph');el.classList.add('purr');say('Мррррр…')}
     const old=Math.floor(p.love/20);p.love+=a;
     if(Math.floor(p.love/20)>old){buzz('purr');
       const b=L.getBoundingClientRect(),t=document.createElement('div');t.innerHTML=heart;const s=t.firstChild;
       s.style.left=cx-b.left+'px';s.style.top=cy-b.top+'px';L.append(s);setTimeout(()=>s.remove(),1000)}
-    if(p.love>=100){petEnd=performance.now();el.className='';el.tabIndex=-1;el.innerHTML=pestWalk;say(pick(BYE));pestGo(p,L.clientWidth+w,()=>pestGone())}
+    if(p.love>=100){petEnd=performance.now();el.className='';el.tabIndex=-1;el.innerHTML=pic('p','hop');say(pick(BYE));pestGo(p,L.clientWidth+w,()=>pestGone())}
   };
   el.onpointerdown=e=>{e.preventDefault();p.down=true;p.px=e.clientX;p.py=e.clientY;try{el.setPointerCapture(e.pointerId)}catch(_){}pet(20,e.clientX,e.clientY)};
   el.onpointermove=e=>{if(!p.down)return;const d=Math.hypot(e.clientX-p.px,e.clientY-p.py);if(d<4)return;p.px=e.clientX;p.py=e.clientY;pet(Math.min(d*.4,12),e.clientX,e.clientY)};
@@ -561,7 +528,7 @@ $('oops').onclick=oopsBye;
 $('undo').onclick=()=>{if(over||!hist.length)return;const cur=st;st=hist.pop().map((v,i)=>cur[i]===3?3:v);last=-1;say('');draw();save()};
 $('hint').onclick=()=>{
   if(over||!hints||dealT.length)return;
-  const D=$('deal'),mug=h=>`<svg viewBox="0 0 62 58">${pestHead(31,32,h)}</svg>`;
+  const D=$('deal'),mug=h=>pic(h?'ph':'p');
   D.innerHTML=mug(false);D.className='';D.hidden=false;say('Подсказку? Рыбку вперёд.');
   const at=(ms,f)=>dealT.push(setTimeout(f,ms));
   at(700,()=>{
