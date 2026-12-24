@@ -8,8 +8,8 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>try{if(JSON.parse(localStorage.getItem('meowdoku2')).night)document.documentElement.classList.add('night')}catch(e){}</script>
 <style>
-:root{color-scheme:light;--ink:#26324a;--soft:#66718a;--bg:#e9eef5;--card:#fff;--field:#e9eef5;--accent:#26324a;--on:#fff;--bad:#c62f3b;--mine:#fdeeb3;--done:#d3f0d6;--tick:#23752e;--shade:transparent;--line:rgba(255,255,255,.5)}
-:root.night{color-scheme:dark;--ink:#eef1f8;--soft:#a9b3ca;--bg:#141926;--card:#232b3e;--field:#36415b;--accent:#ffd76a;--on:#1d2433;--mine:#55491f;--done:#254a35;--tick:#8fe0a0;--shade:rgba(16,21,36,.16);--line:rgba(255,255,255,.28)}
+:root{color-scheme:light;--ink:#26324a;--soft:#66718a;--bg:#e9eef5;--card:#fff;--field:#e9eef5;--accent:#26324a;--on:#fff;--bad:#c62f3b;--mine:#fdeeb3;--done:#d3f0d6;--tick:#23752e;--line:rgba(255,255,255,.5)}
+:root.night{color-scheme:dark;--ink:#eef1f8;--soft:#a9b3ca;--bg:#141926;--card:#232b3e;--field:#36415b;--accent:#ffd76a;--on:#1d2433;--mine:#55491f;--done:#254a35;--tick:#8fe0a0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:680px;margin:0 auto;padding:10px 4px 16px;display:flex;flex-direction:column;gap:8px}
@@ -69,7 +69,7 @@ button:disabled{opacity:.45;cursor:default}
 #found img{width:30px;height:30px;opacity:.35;transition:opacity .2s}
 #found img.on{opacity:1}
 #wrap{position:relative;width:min(100%,max(300px,calc(100dvh - 296px)));margin:0 auto}
-#board{display:grid;background:var(--card);padding:5px;gap:3px;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;aspect-ratio:1}
+#board{display:grid;background:#fff;padding:5px;gap:3px;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;aspect-ratio:1}
 .c{min-height:0;min-width:0;padding:0;border-radius:7px;display:flex;align-items:center;justify-content:center;border:0}
 .c:focus-visible{outline-offset:-4px}
 .c svg,.c img{width:100%;height:100%;pointer-events:none;display:block}
@@ -133,7 +133,7 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes heart{to{transform:translateY(-46px) scale(1.3);opacity:0}}
 @media(prefers-reduced-motion:reduce){#pest img{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.pop,.x,#end:not([hidden])>div,#oops .meme,.turn,#deal,#deal.chew img{animation:none}}
-.night .c .x:not(.bad){color:#141926;opacity:.7}
+.night .c .x:not(.bad){color:#26324a}
 .night dialog,.night #end>div{box-shadow:0 0 0 1px #4a5674,0 20px 50px rgba(0,0,0,.6)}
 .night dialog::backdrop{background:rgba(5,8,16,.72)}
 /* настройки */
@@ -176,7 +176,7 @@ main>header #level{flex:0 1 auto;margin-right:auto;padding:0 11px;color:var(--in
 #lvG button:disabled{opacity:.5}
 #lvR{margin:10px 14px 14px;flex:none}
 /* лёгкий объём плиток: мягкий свет сверху, тонкая грань снизу */
-.c{background-image:linear-gradient(var(--shade),var(--shade)),linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 var(--line),inset 0 -2px 1px rgba(38,50,74,.13),0 1px 2px rgba(38,50,74,.18)}
+.c{background-image:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 var(--line),inset 0 -2px 1px rgba(38,50,74,.13),0 1px 2px rgba(38,50,74,.18)}
 /* морды крупнее клетки, с тенью */
 .c[data-v="2"]{z-index:2}
 .c img{position:absolute;left:-10%;top:-15%;width:120%;height:120%;max-width:none;filter:drop-shadow(0 4px 3px rgba(50,25,20,.45))}
