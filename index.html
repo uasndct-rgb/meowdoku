@@ -6,8 +6,10 @@
 <title>Мяудоку</title>
 <meta name="claude:search" content="Мяудоку, логическая игра-головоломка с котиками, похожая на Queens. Игрок расставляет кошек на поле с цветными областями: одна на цвет, строку и столбец, кошки не касаются. Поля от 6 на 6 до 10 на 10, уровни, три попытки, подсказки за рыбку, кот-вредитель и мемы.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>try{if(JSON.parse(localStorage.getItem('meowdoku2')).night)document.documentElement.classList.add('night')}catch(e){}</script>
 <style>
-:root{color-scheme:light;--ink:#26324a;--soft:#66718a;--bg:#e9eef5;--card:#fff;--accent:#26324a;--bad:#c62f3b}
+:root{color-scheme:light;--ink:#26324a;--soft:#66718a;--bg:#e9eef5;--card:#fff;--field:#e9eef5;--accent:#26324a;--on:#fff;--bad:#c62f3b;--mine:#fdeeb3;--done:#d3f0d6;--tick:#23752e;--shade:transparent;--line:rgba(255,255,255,.5)}
+:root.night{color-scheme:dark;--ink:#eef1f8;--soft:#a9b3ca;--bg:#141926;--card:#232b3e;--field:#36415b;--accent:#ffd76a;--on:#1d2433;--mine:#55491f;--done:#254a35;--tick:#8fe0a0;--shade:rgba(16,21,36,.16);--line:rgba(255,255,255,.28)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:680px;margin:0 auto;padding:10px 4px 16px;display:flex;flex-direction:column;gap:8px}
@@ -26,25 +28,25 @@ button:focus-visible{outline:3px solid #2b6fd6;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 #sizes{display:flex;gap:4px}
 #sizes button{width:42px;font-weight:700}
-#sizes button[aria-pressed=true]{background:var(--accent);color:#fff}
+#sizes button[aria-pressed=true]{background:var(--accent);color:var(--on)}
 #lives{display:flex;gap:3px}
 #lives svg{width:27px;height:27px}
 #lives .off{opacity:.2}
-#rules{border:0;border-radius:18px;padding:20px;width:min(92vw,400px);color:var(--ink);background:#fff}
+#rules{border:0;border-radius:18px;padding:20px;width:min(92vw,400px);color:var(--ink);background:var(--card)}
 #rules::backdrop{background:rgba(38,50,74,.55)}
 #rules h2{margin:0 0 10px;font-size:22px}
 #rules h3{margin:14px 0 4px;font-size:16px}
 #rules ul{margin:0;padding-left:20px;line-height:1.45}
-#rules button{background:var(--accent);color:#fff;font-weight:700;width:100%;margin-top:16px}
+#rules button{background:var(--accent);color:var(--on);font-weight:700;width:100%;margin-top:16px}
 #score{margin:-4px 0 10px;font-size:15px;line-height:1.35}
 #score:empty{display:none}
-#rate{border:0;padding:0;width:min(94vw,440px);height:min(88dvh,680px);border-radius:18px;background:#fff;color:var(--ink);overflow:hidden}
+#rate{border:0;padding:0;width:min(94vw,440px);height:min(88dvh,680px);border-radius:18px;background:var(--card);color:var(--ink);overflow:hidden}
 #rate[open]{display:flex;flex-direction:column}
 #rate::backdrop{background:rgba(38,50,74,.55)}
 #rate header{padding:14px 14px 10px 18px}
 #rate h2{margin:0;font-size:22px}
-#rate button{background:#e9eef5;font-weight:700;font-size:15px}
-#rate button[aria-pressed=true]{background:var(--accent);color:#fff}
+#rate button{background:var(--field);font-weight:700;font-size:15px}
+#rate button[aria-pressed=true]{background:var(--accent);color:var(--on)}
 #rateX{width:44px;margin-left:auto}
 #tabs,#rateN{display:grid;gap:6px;padding:0 14px 8px;grid-template-columns:repeat(3,1fr)}
 #rateN{grid-template-columns:repeat(5,1fr)}
@@ -53,9 +55,9 @@ button:disabled{opacity:.45;cursor:default}
 .line{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:12px;font-size:16px}
 .line span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .line b{font-variant-numeric:tabular-nums}
-.line.me{background:#fdeeb3}
+.line.me{background:var(--mine)}
 .line i{font-style:normal;font-weight:800;color:var(--soft)}
-.line .m{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--ink)}
+.line .m{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#26324a}
 .note{padding:28px 14px;text-align:center;line-height:1.45;color:var(--soft)}
 #mine{padding:8px 14px 0}
 #mine:empty{display:none}
@@ -67,7 +69,7 @@ button:disabled{opacity:.45;cursor:default}
 #found img{width:30px;height:30px;opacity:.35;transition:opacity .2s}
 #found img.on{opacity:1}
 #wrap{position:relative;width:min(100%,max(300px,calc(100dvh - 296px)));margin:0 auto}
-#board{display:grid;background:#fff;padding:5px;gap:3px;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;aspect-ratio:1}
+#board{display:grid;background:var(--card);padding:5px;gap:3px;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;aspect-ratio:1}
 .c{min-height:0;min-width:0;padding:0;border-radius:7px;display:flex;align-items:center;justify-content:center;border:0}
 .c:focus-visible{outline-offset:-4px}
 .c svg,.c img{width:100%;height:100%;pointer-events:none;display:block}
@@ -92,7 +94,7 @@ button:disabled{opacity:.45;cursor:default}
 #deal[hidden]{display:none}
 #deal img{width:100%;height:100%;object-fit:contain;display:block}
 #deal.chew img{animation:chew .22s ease-in-out infinite alternate;transform-origin:50% 100%}
-#deal:not([hidden])+#msg{background:#fff;border-radius:14px;padding:9px 14px;text-align:left}
+#deal:not([hidden])+#msg{background:var(--card);border-radius:14px;padding:9px 14px;text-align:left}
 .fly{position:fixed;left:0;top:0;width:44px;height:26px;z-index:5;pointer-events:none}
 .turn{animation:turn .35s ease-in-out}
 @keyframes rise{from{transform:translateY(40px);opacity:0}}
@@ -106,12 +108,12 @@ button:disabled{opacity:.45;cursor:default}
 #end,#oops{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:14px;z-index:2}
 #end{background:rgba(38,50,74,.6)}
 #end[hidden],#oops[hidden]{display:none}
-#end>div{background:#fff;border-radius:18px;padding:12px;text-align:center;width:min(92%,330px)}
+#end>div{background:var(--card);border-radius:18px;padding:12px;text-align:center;width:min(92%,330px)}
 #oops .meme{width:min(80%,290px);box-shadow:0 10px 30px rgba(38,50,74,.45);transform:rotate(-3deg)}
 #end p{font-size:18px;font-weight:700;margin:10px 0}
-#end button{background:var(--accent);color:#fff;font-weight:700;width:100%}
+#end button{background:var(--accent);color:var(--on);font-weight:700;width:100%}
 #end #share[hidden]{display:none}
-#end #share{display:block;line-height:44px;border-radius:12px;font-weight:700;text-decoration:none;background:#e9eef5;color:var(--ink);margin-top:8px}
+#end #share{display:block;line-height:44px;border-radius:12px;font-weight:700;text-decoration:none;background:var(--field);color:var(--ink);margin-top:8px}
 .meme{position:relative;aspect-ratio:1/.92;border-radius:12px;overflow:hidden}
 .meme svg{width:100%;height:100%;display:block}
 .meme img{position:absolute;left:15%;top:11%;width:70%;height:auto;filter:drop-shadow(0 8px 10px rgba(38,50,74,.3))}
@@ -131,13 +133,16 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes heart{to{transform:translateY(-46px) scale(1.3);opacity:0}}
 @media(prefers-reduced-motion:reduce){#pest img{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.pop,.x,#end:not([hidden])>div,#oops .meme,.turn,#deal,#deal.chew img{animation:none}}
+.night .c .x:not(.bad){color:#141926;opacity:.7}
+.night dialog,.night #end>div{box-shadow:0 0 0 1px #4a5674,0 20px 50px rgba(0,0,0,.6)}
+.night dialog::backdrop{background:rgba(5,8,16,.72)}
 /* настройки */
 #help{padding:0}#help svg{display:block;margin:auto}
-#set{border:0;border-radius:18px;padding:16px 18px 18px;width:min(92vw,400px);background:#fff;color:var(--ink)}
+#set{border:0;border-radius:18px;padding:16px 18px 18px;width:min(92vw,400px);background:var(--card);color:var(--ink)}
 #set::backdrop{background:rgba(38,50,74,.55)}
 #set header{padding:0 0 8px}
 #set h2{margin:0;font-size:22px}
-#set button{background:#e9eef5;font-weight:700}
+#set button{background:var(--field);font-weight:700}
 #setX{width:44px;margin-left:auto}
 #set label{display:flex;align-items:center;gap:14px;min-height:56px;cursor:pointer}
 #set label span{flex:1;font-size:17px;font-weight:600;line-height:1.3}
@@ -153,25 +158,25 @@ main>header{gap:8px}
 main>header h1{font-size:20px}
 main>header #level{flex:0 1 auto;margin-right:auto;padding:0 11px;color:var(--ink);font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cup{margin-left:0}#help{margin-left:0}#cup,#help{flex:none}
-#lv{border:0;padding:0;width:min(94vw,440px);height:min(88dvh,640px);border-radius:18px;background:#fff;color:var(--ink);overflow:hidden}
+#lv{border:0;padding:0;width:min(94vw,440px);height:min(88dvh,640px);border-radius:18px;background:var(--card);color:var(--ink);overflow:hidden}
 #lv[open]{display:flex;flex-direction:column}
 #lv::backdrop{background:rgba(38,50,74,.55)}
 #lv header{padding:14px 14px 10px 18px}
 #lv h2{margin:0;font-size:22px}
-#lv button{background:#e9eef5;font-weight:700}
+#lv button{background:var(--field);font-weight:700}
 #lvX{width:44px;margin-left:auto}
 #lvN{display:grid;gap:6px;padding:0 14px;grid-template-columns:repeat(5,1fr)}
-#lvN button[aria-pressed=true]{background:var(--accent);color:#fff}
+#lvN button[aria-pressed=true]{background:var(--accent);color:var(--on)}
 #lvInfo{margin:10px 18px;font-size:15px;color:var(--soft)}
 #lvG{flex:1;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:4px 14px 14px;align-content:start;grid-auto-rows:54px}
 #lvG button{padding:0;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-#lvG .done{background:#d3f0d6}
-#lvG .done::after{content:"✓";font-size:14px;color:#23752e}
-#lvG .now{background:#ffd76a;box-shadow:inset 0 0 0 3px var(--ink)}
+#lvG .done{background:var(--done)}
+#lvG .done::after{content:"✓";font-size:14px;color:var(--tick)}
+#lvG .now{background:#ffd76a;color:#26324a;box-shadow:inset 0 0 0 3px var(--ink)}
 #lvG button:disabled{opacity:.5}
 #lvR{margin:10px 14px 14px;flex:none}
 /* лёгкий объём плиток: мягкий свет сверху, тонкая грань снизу */
-.c{background-image:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 1px rgba(38,50,74,.13),0 1px 2px rgba(38,50,74,.18)}
+.c{background-image:linear-gradient(var(--shade),var(--shade)),linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 var(--line),inset 0 -2px 1px rgba(38,50,74,.13),0 1px 2px rgba(38,50,74,.18)}
 /* морды крупнее клетки, с тенью */
 .c[data-v="2"]{z-index:2}
 .c img{position:absolute;left:-10%;top:-15%;width:120%;height:120%;max-width:none;filter:drop-shadow(0 4px 3px rgba(50,25,20,.45))}
@@ -209,6 +214,7 @@ main>header #level{flex:0 1 auto;margin-right:auto;padding:0 11px;color:var(--in
 </dialog>
 <dialog id="set" aria-labelledby="setT">
 <header><h2 id="setT">Настройки</h2><button id="setX" aria-label="Закрыть">✕</button></header>
+<label><span>Тёмная тема</span><input type="checkbox" role="switch" id="setNight"></label>
 <label><span>Кот-вредитель<small>Приходит полежать на поле, один раз за уровень</small></span><input type="checkbox" role="switch" id="setPest"></label>
 <button id="setR">Как играть</button>
 </dialog>
@@ -229,11 +235,15 @@ const tg=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.Web
 const tgv=v=>!!tg&&tg.isVersionAtLeast(v);
 if(tg){
   tg.ready();tg.expand();
-  if(tgv('6.1')){tg.setHeaderColor(tgv('6.9')?'#e9eef5':'secondary_bg_color');tg.setBackgroundColor('#e9eef5')}
   if(tgv('7.7'))tg.disableVerticalSwipes(); // чтобы рисование крестиков не сворачивало игру
-  if(tgv('7.10'))tg.setBottomBarColor('#e9eef5');
 }
 const BOT='https://t.me/meowdoku_cats_bot';
+// тема: светлая или тёмная, рамка Telegram красится вместе с игрой
+function theme(night){
+  document.documentElement.classList.toggle('night',!!night);const c=night?'#141926':'#e9eef5';
+  if(tgv('6.1')){tg.setHeaderColor(tgv('6.9')?c:'secondary_bg_color');tg.setBackgroundColor(c)}
+  if(tgv('7.10'))tg.setBottomBarColor(c);
+}
 // вибрация: tick, ok, bad, win, purr
 function buzz(k){
   if(!tgv('6.1'))return;const h=tg.HapticFeedback;
@@ -353,7 +363,7 @@ function stare(bad,then){
 function oops(){$('oops').innerHTML=meme(LOSE,'lose');$('oops').hidden=false;clearTimeout(oopsT);oopsT=setTimeout(oopsBye,2200)}
 function oopsBye(){clearTimeout(oopsT);$('oops').hidden=true;oopsT=setTimeout(unstare,900)}
 const cross=c=>`<svg class="x ${c}" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`;
-const paw=on=>`<svg class="${on?'':'off'}" viewBox="0 0 40 40" fill="#26324a"><ellipse cx="20" cy="27" rx="10" ry="8"/><circle cx="7" cy="18" r="4"/><circle cx="15" cy="10" r="4.5"/><circle cx="25" cy="10" r="4.5"/><circle cx="33" cy="18" r="4"/></svg>`;
+const paw=on=>`<svg class="${on?'':'off'}" viewBox="0 0 40 40" fill="currentColor"><ellipse cx="20" cy="27" rx="10" ry="8"/><circle cx="7" cy="18" r="4"/><circle cx="15" cy="10" r="4.5"/><circle cx="25" cy="10" r="4.5"/><circle cx="33" cy="18" r="4"/></svg>`;
 
 // --- рейтинг: сервер в папке worker, вход по подписи Telegram
 const API=''; // адрес сервера, пустой: рейтинг ещё не запущен
@@ -415,6 +425,7 @@ async function rateLoad(extra={}){
 // клетка: 0 пусто, 1 крестик, 2 кошка, 3 ошибка
 let store={size:8,levels:{},game:null};
 try{const s=JSON.parse(localStorage.getItem('meowdoku2'));if(s&&s.levels&&s.size>=6&&s.size<=10)store=s}catch(e){}
+theme(store.night);
 let P,st,lives,hints,hist,over,cells=[];
 const prog=(n=store.size)=>store.levels[n]||1; // до какого уровня дошли
 const lvl=()=>Math.min(store.pick||prog(),prog()); // какой уровень сейчас на поле
@@ -632,8 +643,9 @@ $('rate').onclick=e=>{if(e.target===$('rate'))$('rate').close()};
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){rTab=t;rateLoad()}};
 for(let n=6;n<=10;n++){const b=document.createElement('button');b.textContent=n;b.dataset.n=n;b.setAttribute('aria-label',`Поле ${n} на ${n}`);b.onclick=()=>{rN=n;rateLoad()};$('rateN').append(b)}
 $('showMe').onchange=()=>rateLoad({hidden:!$('showMe').checked});
-$('help').onclick=()=>{$('setPest').checked=!store.noPest;$('set').showModal()};
+$('help').onclick=()=>{$('setNight').checked=!!store.night;$('setPest').checked=!store.noPest;$('set').showModal()};
 $('setPest').onchange=()=>{store.noPest=!$('setPest').checked;if(store.noPest&&pest){pestGone();say('')}save()};
+$('setNight').onchange=()=>{store.night=$('setNight').checked;theme(store.night);save()};
 $('setX').onclick=()=>$('set').close();
 $('set').onclick=e=>{if(e.target===$('set'))$('set').close()};
 $('setR').onclick=()=>{$('set').close();openRules()};
