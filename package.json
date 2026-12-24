@@ -1,6 +1,0 @@
-{
-  "name": "meowdoku",
-  "private": true,
-  "type": "module",
-  "devDependencies": { "@tgcloud/cli": "latest" }
-}

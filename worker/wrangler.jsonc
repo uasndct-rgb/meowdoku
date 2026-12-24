@@ -1,0 +1,9 @@
+{
+  "name": "meowdoku",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  // DATABASE_ID и BOT_ID подставляет GitHub Actions
+  "d1_databases": [{ "binding": "DB", "database_name": "meowdoku", "database_id": "DATABASE_ID" }],
+  "vars": { "BOT_ID": "BOT_ID", "ORIGIN": "https://uasndct-rgb.github.io" }
+}

@@ -323,9 +323,13 @@ function oopsBye(){clearTimeout(oopsT);$('oops').hidden=true;oopsT=setTimeout(un
 const cross=c=>`<svg class="x ${c}" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`;
 const paw=on=>`<svg class="${on?'':'off'}" viewBox="0 0 40 40" fill="#26324a"><ellipse cx="20" cy="27" rx="10" ry="8"/><circle cx="7" cy="18" r="4"/><circle cx="15" cy="10" r="4.5"/><circle cx="25" cy="10" r="4.5"/><circle cx="33" cy="18" r="4"/></svg>`;
 
-// --- рейтинг: работает, когда игру отдаёт Telegram Serverless
-const srv=tg&&tg.Serverless&&location.hostname.endsWith('.tgcloud.ai')?tg.Serverless:null;
-const api=(name,input)=>new Promise((ok,no)=>{const t=setTimeout(()=>no({type:'TIMEOUT'}),12000);srv.call(name,input,(e,v)=>{clearTimeout(t);e?no(e):ok(v)})});
+// --- рейтинг: сервер в папке worker, вход по подписи Telegram
+const API=''; // адрес сервера, пустой: рейтинг ещё не запущен
+const srv=!!(tg&&API);
+async function api(name,input){
+  const r=await fetch(API+'/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,input}),signal:AbortSignal.timeout(12000)});
+  const v=await r.json();if(!r.ok)throw{code:v.error};return v;
+}
 const boardId=()=>store.rnd?{n:store.size,rnd:store.rnd}:{n:store.size,level:lvl()};
 const num=v=>v.toLocaleString('ru-RU');
 const clock=ms=>{const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=String(t%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
@@ -344,8 +348,8 @@ async function runFinish(){
     const v=await api('finish',{...b,...tally()});if(!mine())return;
     box.textContent=`${clock(v.ms)} · ${num(v.points)} очков${v.fresh?'':' (уже засчитано)'}`+(v.week&&v.week.rank?`. Место за неделю: ${v.week.rank}`:'');
   }catch(e){if(!mine())return;
-    const c=e&&e.parameters&&e.parameters.code;
-    box.textContent=c==='TOO_FAST'?'Слишком быстро. Коты не верят, очков не будет.':c==='NO_RUN'?'Не засчитано: в начале поля не было связи.':'Не засчитано: нет связи с рейтингом.'}
+    const c=e&&e.code;
+    box.textContent=c==='TOO_FAST'?'Слишком быстро. Коты не верят, очков не будет.':c==='AUTH_OLD'?'Не засчитано: игра открыта слишком давно. Закройте и откройте её снова.':c==='NO_RUN'?'Не засчитано: в начале поля не было связи.':'Не засчитано: нет связи с рейтингом.'}
 }
 let rTab='week',rN=8,rReq=0;
 const MEDAL=['#ffd23f','#c9ced8','#e8a56b'];
@@ -361,6 +365,7 @@ async function rateLoad(extra={}){
   document.querySelectorAll('#rateN button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===rN));
   $('rateN').hidden=rTab!=='time';$('mine').replaceChildren();
   $('rateInfo').textContent=rTab==='time'?`Лучшее время на поле ${rN}×${rN} без ошибок и подсказок.`:rTab==='week'?'Сумма очков с понедельника. Потом счёт начинается заново.':'Сумма очков за всё время.';
+  if(tg&&!API){note('Рейтинг скоро заработает.');return}
   if(!srv){
     const li=note('Рейтинг работает в Telegram. Откройте игру через бота ');
     const a=document.createElement('a');a.href=BOT;a.target='_blank';a.rel='noopener';a.textContent='@meowdoku_cats_bot';li.append(a);return}

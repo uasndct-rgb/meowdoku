@@ -6,4 +6,9 @@
 
 ## Рейтинг
 
-Серверная часть лежит в `tgcloud/` и работает в Telegram Serverless. При каждом обновлении ветки `main` GitHub Actions выкладывает туда игру и сервер. Для этого нужен секрет репозитория `TGCLOUD_TOKEN` (BotFather → бот → Serverless → CLI Access).
+Сервер лежит в `worker/`: Cloudflare Workers и база D1. GitHub Actions выкладывает его при изменениях в этой папке. Нужны два секрета репозитория:
+
+- `CLOUDFLARE_API_TOKEN`: ключ с правами Workers Scripts Edit, D1 Edit и Account Settings Read;
+- `BOT_ID`: номер бота, цифры до двоеточия в его токене.
+
+Проверка: `node worker/test.mjs`.

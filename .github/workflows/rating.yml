@@ -1,0 +1,62 @@
+name: Рейтинг (Cloudflare)
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/rating.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: rating
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+        shell: bash
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      BOT_ID: ${{ secrets.BOT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Секреты
+        id: s
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$BOT_ID" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Нет секретов CLOUDFLARE_API_TOKEN и BOT_ID, выкладка пропущена"; fi
+      - name: Аккаунт и адрес workers.dev
+        if: steps.s.outputs.ok
+        run: |
+          api() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' "$@"; }
+          B=https://api.cloudflare.com/client/v4
+          ACC=$(api $B/accounts | jq -r '.result[0].id // empty')
+          [ -n "$ACC" ] || { echo "::error::Ключ Cloudflare не подходит или не видит аккаунт"; exit 1; }
+          echo "::add-mask::$ACC"; echo "CLOUDFLARE_ACCOUNT_ID=$ACC" >> "$GITHUB_ENV"
+          SUB=$(api $B/accounts/$ACC/workers/subdomain | jq -r '.result.subdomain // empty')
+          if [ -z "$SUB" ]; then
+            for name in meowdoku-cats meowdoku-cats-$RANDOM; do
+              SUB=$(api -X PUT -d "{\"subdomain\":\"$name\"}" $B/accounts/$ACC/workers/subdomain | jq -r '.result.subdomain // empty')
+              [ -n "$SUB" ] && break
+            done
+          fi
+          [ -n "$SUB" ] || { echo "::error::Не удалось получить адрес workers.dev"; exit 1; }
+          echo "::notice::Адрес рейтинга: https://meowdoku.$SUB.workers.dev"
+      - name: База данных
+        if: steps.s.outputs.ok
+        run: |
+          find_db() { npx --yes wrangler@4 d1 list --json | jq -r '.[] | select(.name=="meowdoku") | .uuid'; }
+          ID=$(find_db)
+          if [ -z "$ID" ]; then npx wrangler@4 d1 create meowdoku; ID=$(find_db); fi
+          [ -n "$ID" ] || { echo "::error::База не создана: у ключа нет права D1 Edit"; exit 1; }
+          # из токена бота нужен только номер до двоеточия
+          BOT=$(printf '%s' "$BOT_ID" | tr -d '[:space:]'); BOT=${BOT%%:*}
+          [[ "$BOT" =~ ^[0-9]+$ ]] || { echo "::error::BOT_ID должен быть числом"; exit 1; }
+          sed -i "s/\"database_id\": \"DATABASE_ID\"/\"database_id\": \"$ID\"/; s/\"BOT_ID\": \"BOT_ID\"/\"BOT_ID\": \"$BOT\"/" wrangler.jsonc
+          npx wrangler@4 d1 execute meowdoku --remote --yes --file schema.sql
+      - name: Выкладка
+        if: steps.s.outputs.ok
+        run: npx wrangler@4 deploy
