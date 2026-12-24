@@ -78,6 +78,7 @@ button:disabled{opacity:.45;cursor:default}
 #oops .meme{width:min(80%,290px);box-shadow:0 10px 30px rgba(38,50,74,.45);transform:rotate(-3deg)}
 #end p{font-size:18px;font-weight:700;margin:10px 0}
 #end button{background:var(--accent);color:#fff;font-weight:700;width:100%}
+#end #share{background:#e9eef5;color:var(--ink);margin-top:8px}
 .meme{position:relative;aspect-ratio:1/.92;border-radius:12px;overflow:hidden}
 .meme svg{width:100%;height:100%;display:block}
 .meme b{position:absolute;left:8px;right:8px;text-align:center;font:900 22px/1.08 Impact,"Arial Narrow","Roboto Condensed",sans-serif;text-transform:uppercase;color:#fff;-webkit-text-stroke:5px #1b1f2b;paint-order:stroke fill;text-wrap:balance}
@@ -107,7 +108,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="wrap"><div id="board"></div>
 <div id="lane"></div>
 <div id="oops" hidden></div>
-<div id="end" hidden><div><span id="endPic"></span><p id="endText"></p><button id="endBtn"></button></div></div></div>
+<div id="end" hidden><div><span id="endPic"></span><p id="endText"></p><button id="endBtn"></button><button id="share" hidden>Поделиться победой</button></div></div></div>
 <div id="talk"><div id="deal" hidden aria-hidden="true"></div><div id="msg" role="status"></div></div>
 <div id="tools"><button id="undo" aria-label="Отменить ход"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5L4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="hint"></button><button id="again">Заново</button><button id="rnd">Рандом</button></div>
 </main>
@@ -130,6 +131,7 @@ if(tg){
   if(tgv('7.7'))tg.disableVerticalSwipes(); // чтобы рисование крестиков не сворачивало игру
   if(tgv('7.10'))tg.setBottomBarColor('#e9eef5');
 }
+const BOT='https://t.me/meowdoku_cats_bot';
 // вибрация: tick, ok, bad, win, purr
 function buzz(k){
   if(!tgv('6.1'))return;const h=tg.HapticFeedback;
@@ -354,6 +356,12 @@ function end(win){
   $('endText').textContent=win?'Все кошки на местах!':'Попытки закончились';
   $('endBtn').textContent=win?(store.rnd?'Ещё одно случайное':'Следующий уровень'):'Ещё раз';
   $('endBtn').onclick=()=>{if(win&&store.rnd)return randomField();if(win)store.levels[store.size]=lvl()+1;start(false)};
+  $('share').hidden=!win;
+  const miss=3-lives,txt=`Все коты рассажены! Поле ${P.n}×${P.n}, ${store.rnd?'случайное':'уровень '+lvl()}, ${miss?'ошибок: '+miss:'без единой ошибки'}. Сможешь лучше?`;
+  $('share').onclick=()=>{
+    const u='https://t.me/share/url?url='+encodeURIComponent(BOT)+'&text='+encodeURIComponent(txt);
+    if(tgv('6.1'))tg.openTelegramLink(u);else window.open(u,'_blank','noopener');
+  };
   $('end').hidden=false;
 }
 // анимации
