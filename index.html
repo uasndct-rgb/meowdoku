@@ -6,10 +6,11 @@
 <title>Мяудоку</title>
 <meta name="claude:search" content="Мяудоку, логическая игра-головоломка с котиками, похожая на Queens. Игрок расставляет кошек на поле с цветными областями: одна на цвет, строку и столбец, кошки не касаются. Поля от 6 на 6 до 10 на 10, уровни, три попытки, подсказки за рыбку, кот-вредитель и мемы.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
 <style>
-:root{color-scheme:light;--ink:#26324a;--soft:#66718a;--bg:#e9eef5;--card:#fff;--accent:#26324a;--bad:#c62f3b}
+:root{color-scheme:light;--ink:#3b2a63;--soft:#5b4888;--bg:#efe7fb;--card:#fff;--accent:#3b2a63;--bad:#c62f3b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,ui-rounded,"SF Pro Rounded",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:680px;margin:0 auto;padding:10px 4px 16px;display:flex;flex-direction:column;gap:8px}
 header,.row,#tools{padding:0 8px}
 header{display:flex;align-items:center;gap:12px}
@@ -31,7 +32,7 @@ button:disabled{opacity:.45;cursor:default}
 #lives svg{width:27px;height:27px}
 #lives .off{opacity:.2}
 #rules{border:0;border-radius:18px;padding:20px;width:min(92vw,400px);color:var(--ink);background:#fff}
-#rules::backdrop{background:rgba(38,50,74,.55)}
+#rules::backdrop{background:rgba(59,42,99,.55)}
 #rules h2{margin:0 0 10px;font-size:22px}
 #rules h3{margin:14px 0 4px;font-size:16px}
 #rules ul{margin:0;padding-left:20px;line-height:1.45}
@@ -40,10 +41,10 @@ button:disabled{opacity:.45;cursor:default}
 #score:empty{display:none}
 #rate{border:0;padding:0;width:min(94vw,440px);height:min(88dvh,680px);border-radius:18px;background:#fff;color:var(--ink);overflow:hidden}
 #rate[open]{display:flex;flex-direction:column}
-#rate::backdrop{background:rgba(38,50,74,.55)}
+#rate::backdrop{background:rgba(59,42,99,.55)}
 #rate header{padding:14px 14px 10px 18px}
 #rate h2{margin:0;font-size:22px}
-#rate button{background:#e9eef5;font-weight:700;font-size:15px}
+#rate button{background:#efe7fb;font-weight:700;font-size:15px}
 #rate button[aria-pressed=true]{background:var(--accent);color:#fff}
 #rateX{width:44px;margin-left:auto}
 #tabs,#rateN{display:grid;gap:6px;padding:0 14px 8px;grid-template-columns:repeat(3,1fr)}
@@ -104,22 +105,22 @@ button:disabled{opacity:.45;cursor:default}
 #hint svg{width:26px;height:16px;flex:none}
 #tools button{font-weight:600;font-size:15px;padding:0 4px}
 #end,#oops{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:14px;z-index:2}
-#end{background:rgba(38,50,74,.6)}
+#end{background:rgba(59,42,99,.6)}
 #end[hidden],#oops[hidden]{display:none}
 #end>div{background:#fff;border-radius:18px;padding:12px;text-align:center;width:min(92%,330px)}
-#oops .meme{width:min(80%,290px);box-shadow:0 10px 30px rgba(38,50,74,.45);transform:rotate(-3deg)}
+#oops .meme{width:min(80%,290px);box-shadow:0 10px 30px rgba(59,42,99,.45);transform:rotate(-3deg)}
 #end p{font-size:18px;font-weight:700;margin:10px 0}
 #end button{background:var(--accent);color:#fff;font-weight:700;width:100%}
 #end #share[hidden]{display:none}
-#end #share{display:block;line-height:44px;border-radius:12px;font-weight:700;text-decoration:none;background:#e9eef5;color:var(--ink);margin-top:8px}
+#end #share{display:block;line-height:44px;border-radius:12px;font-weight:700;text-decoration:none;background:#efe7fb;color:var(--ink);margin-top:8px}
 .meme{position:relative;aspect-ratio:1/.92;border-radius:12px;overflow:hidden}
 .meme svg{width:100%;height:100%;display:block}
-.meme img{position:absolute;left:15%;top:11%;width:70%;height:auto;filter:drop-shadow(0 8px 10px rgba(38,50,74,.3))}
+.meme img{position:absolute;left:15%;top:11%;width:70%;height:auto;filter:drop-shadow(0 8px 10px rgba(59,42,99,.3))}
 .meme b{position:absolute;left:8px;right:8px;text-align:center;font:900 22px/1.08 Impact,"Arial Narrow","Roboto Condensed",sans-serif;text-transform:uppercase;color:#fff;-webkit-text-stroke:5px #1b1f2b;paint-order:stroke fill;text-wrap:balance}
 .meme b:first-of-type{top:8px}.meme b:last-of-type{bottom:8px}
 #lane{position:absolute;inset:0;overflow:hidden;border-radius:14px;pointer-events:none;z-index:1}
 #pest{position:absolute;padding:0;background:none;min-height:0;border-radius:40%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#pest img{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(38,50,74,.35))}
+#pest img{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(59,42,99,.35))}
 #pest.lie{pointer-events:auto;cursor:grab}
 #pest.lie img{rotate:-9deg;animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 100%}
 #pest.purr img{animation:purr .12s linear infinite}
@@ -131,6 +132,43 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes heart{to{transform:translateY(-46px) scale(1.3);opacity:0}}
 @media(prefers-reduced-motion:reduce){#pest img{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.pop,.x,#end:not([hidden])>div,#oops .meme,.turn,#deal,#deal.chew img{animation:none}}
+/* --- объём --- */
+body{min-height:100dvh;background:radial-gradient(120% 60% at 50% 0,#e2d0ff,transparent 70%),linear-gradient(#cdb0f8,#b08cee) fixed}
+header h1{font-weight:900;font-size:25px;color:#fff;text-shadow:0 1px 0 #7a55c9,0 2px 0 #7a55c9,0 3px 0 #6a46b8,0 5px 8px rgba(59,42,99,.35)}
+header #level{font-weight:800;color:#432c7a}
+#sizes button,#tools button,#help,#cup{font-weight:800;background:linear-gradient(#fff,#fbeedd);box-shadow:inset 0 2px 0 #fff,0 4px 0 #dcbf9d,0 7px 10px rgba(59,42,99,.25);transition:transform .08s,box-shadow .08s}
+#sizes button[aria-pressed=true]{background:linear-gradient(#ff9ccb,#f2609f);color:#fff;text-shadow:0 1px 2px #a82463;box-shadow:inset 0 2px 0 #ffd0e6,0 4px 0 #c43f7c,0 7px 10px rgba(59,42,99,.25)}
+#sizes button:active,#tools button:active,#help:active,#cup:active{transform:translateY(4px);box-shadow:inset 0 2px 0 #fff,0 0 0 #dcbf9d,0 2px 4px rgba(59,42,99,.3)}
+#tools button:disabled{opacity:1;color:#75658f}
+#tools button:disabled svg{opacity:.45}
+#tools{padding-bottom:6px}
+#found{margin:2px auto 0;padding:3px 12px;border-radius:20px;background:rgba(255,255,255,.45);box-shadow:inset 0 2px 4px rgba(59,42,99,.18)}
+#found img{opacity:1;filter:grayscale(1) opacity(.4)}
+#found img.on{filter:none}
+#lives svg{width:31px;height:31px;filter:drop-shadow(0 2px 2px rgba(59,42,99,.35))}
+#lives .off{opacity:.3}
+#wrap{width:min(100% - 8px,max(300px,calc(100dvh - 330px)));margin:4px auto 14px}
+#board{background:linear-gradient(150deg,#fffaf2,#f8e3c8);padding:10px;gap:4px;border-radius:24px;overflow:visible;
+  box-shadow:inset 0 3px 1px #fff,inset 0 -3px 3px #ecd0ae,0 5px 0 #e2c09a,0 10px 0 #cfa67c,0 22px 26px rgba(59,42,99,.42)}
+.c{border-radius:24%;background:radial-gradient(90% 60% at 32% 14%,rgba(255,255,255,.5),transparent 70%),linear-gradient(var(--hi),var(--k) 55%);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.75),inset 0 -3px 2px var(--lo),0 2px 0 var(--lo),0 3px 3px rgba(90,55,20,.35)}
+.c[data-v="2"]{z-index:2}
+.c img{position:absolute;left:-17%;top:-25%;width:134%;height:134%;max-width:none;filter:drop-shadow(0 4px 3px rgba(50,25,20,.5))}
+.c .x{width:52%;height:52%;opacity:1;filter:drop-shadow(0 1.5px 1px rgba(59,42,99,.45))}
+.c .x path{stroke:#fff}
+.c .bad{width:66%;height:66%}
+.c .bad path{stroke:#d81f3a}
+#lane{z-index:3;inset:-12px 0 0}
+#oops,#end{z-index:4}
+#end{inset:-4px;border-radius:26px}
+#end>div{border-radius:26px;box-shadow:0 6px 0 #dcc8f5,0 24px 40px rgba(40,20,80,.45)}
+.meme{border-radius:18px}
+.meme img{left:13%;top:9%;width:74%}
+#pest img{filter:drop-shadow(0 7px 5px rgba(50,25,20,.5))}
+#deal img{filter:drop-shadow(0 4px 3px rgba(50,25,20,.4))}
+#msg{font-weight:800}
+#end #endBtn,#rules button{background:linear-gradient(#8f6be8,#6b45c9);box-shadow:inset 0 2px 0 #bda3f7,0 4px 0 #4d2f9b}
+.fly{filter:drop-shadow(0 5px 4px rgba(59,42,99,.4))}
 </style>
 </head>
 <body>
@@ -170,9 +208,9 @@ const tg=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.Web
 const tgv=v=>!!tg&&tg.isVersionAtLeast(v);
 if(tg){
   tg.ready();tg.expand();
-  if(tgv('6.1')){tg.setHeaderColor(tgv('6.9')?'#e9eef5':'secondary_bg_color');tg.setBackgroundColor('#e9eef5')}
+  if(tgv('6.1')){tg.setHeaderColor(tgv('6.9')?'#d9c3fb':'secondary_bg_color');tg.setBackgroundColor('#b08cee')}
   if(tgv('7.7'))tg.disableVerticalSwipes(); // чтобы рисование крестиков не сворачивало игру
-  if(tgv('7.10'))tg.setBottomBarColor('#e9eef5');
+  if(tgv('7.10'))tg.setBottomBarColor('#b08cee');
 }
 const BOT='https://t.me/meowdoku_cats_bot';
 // вибрация: tick, ok, bad, win, purr
@@ -242,10 +280,13 @@ function generate(n,seed){
 }
 /*END*/
 const $=id=>document.getElementById(id);
-const COL=['#f3a261','#8fd0f5','#f5dc6b','#a99be8','#8fd694','#f49ac1','#5fb8ae','#e87d74','#c9ced8','#7f9be0'];
+const COL=['#ff9d3f','#62bdf7','#ffd43b','#a780f2','#7fd858','#ff82ba','#2fc2ae','#f0584f','#b7bdcf','#5b7bee'];
+// тёмный и светлый оттенок каждого цвета: бортик и верх подушечки
+const SHADE=COL.map(c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),m=(t,a)=>`rgb(${v.map(x=>Math.round(x+(t-x)*a))})`;
+  return[`rgb(${v.map(x=>Math.round(x*.7))})`,m(255,.28)]});
 const NAMES=['оранжевый','голубой','жёлтый','сиреневый','зелёный','розовый','бирюзовый','красный','серый','синий'];
 // картинки: 0–9 коты по цветам, 0j–9j осуждают, p и ph: вредитель хмурый и довольный
-const I='#26324a';
+const I='#3b2a63';
 const pic=(n,cls='',style='')=>`<img class="${cls}" src="cats/${n}.webp" alt="" draggable="false" style="${style}">`;
 const cat=(k,cls)=>pic(k,cls);
 const preload=[...Array(10).keys()].flatMap(k=>[k,k+'j']).concat('p','ph').map(n=>{const i=new Image();i.src=`cats/${n}.webp`;return i});
@@ -294,7 +335,7 @@ function stare(bad,then){
 function oops(){$('oops').innerHTML=meme(LOSE,'lose');$('oops').hidden=false;clearTimeout(oopsT);oopsT=setTimeout(oopsBye,2200)}
 function oopsBye(){clearTimeout(oopsT);$('oops').hidden=true;oopsT=setTimeout(unstare,900)}
 const cross=c=>`<svg class="x ${c}" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`;
-const paw=on=>`<svg class="${on?'':'off'}" viewBox="0 0 40 40" fill="#26324a"><ellipse cx="20" cy="27" rx="10" ry="8"/><circle cx="7" cy="18" r="4"/><circle cx="15" cy="10" r="4.5"/><circle cx="25" cy="10" r="4.5"/><circle cx="33" cy="18" r="4"/></svg>`;
+const paw=on=>`<svg class="${on?'':'off'}" viewBox="0 0 40 40"><defs><radialGradient id="pw" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f3d3ae"/></radialGradient><radialGradient id="pk" cx=".4" cy=".25" r=".8"><stop offset="0" stop-color="#ffb3d2"/><stop offset="1" stop-color="#ee5f9c"/></radialGradient></defs><circle cx="20" cy="21.5" r="18" fill="#cfa67c"/><circle cx="20" cy="19" r="18" fill="url(#pw)"/><g fill="url(#pk)"><path d="M20 18c6 0 10 5 9 9s-5 4-9 4-8 0-9-4 3-9 9-9Z"/><ellipse cx="9.5" cy="17.5" rx="3" ry="4"/><ellipse cx="16" cy="11" rx="3.2" ry="4.3"/><ellipse cx="24" cy="11" rx="3.2" ry="4.3"/><ellipse cx="30.5" cy="17.5" rx="3" ry="4"/></g></svg>`;
 
 // --- рейтинг: сервер в папке worker, вход по подписи Telegram
 const API=''; // адрес сервера, пустой: рейтинг ещё не запущен
@@ -386,7 +427,7 @@ function build(){
   const n=P.n,b=$('board');b.innerHTML='';b.style.gridTemplate=`repeat(${n},minmax(0,1fr))/repeat(${n},minmax(0,1fr))`;
   cells=P.reg.map((k,i)=>{
     const e=document.createElement('button'),r=Math.floor(i/n),c=i%n;
-    e.className='c';e.dataset.i=i;e.tabIndex=i?-1:0;e.style.background=COL[k];
+    e.className='c';e.dataset.i=i;e.tabIndex=i?-1:0;const[lo,hi]=SHADE[k];e.style.setProperty('--k',COL[k]);e.style.setProperty('--lo',lo);e.style.setProperty('--hi',hi);
     b.append(e);return e});
 }
 let shown=[];
@@ -457,14 +498,14 @@ function party(){
   setTimeout(()=>b.remove(),4400);
 }
 // кот-вредитель: приходит, ложится на поле и уходит, только если погладить
-const heart='<svg class="heart" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18C-4 8 4-1 10 5c6-6 14 3 0 13Z" fill="#e23b57" stroke="#fff" stroke-width="1.500"/></svg>';
+const heart='<svg class="heart" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18C-4 8 4-1 10 5c6-6 14 3 0 13Z" fill="#e23b57" stroke="#fff" stroke-width="1.5"/></svg>';
 const LIE=['Я тут полежу. Гладь.','Эта клетка теперь моя.','Удобное судоку. Мягкое.','Уйду за поглаживания. Торг неуместен.','Ты думал, а я лёг.'];
 const BYE=['Мррр. Ладно, играй.','Сойдёт. Я ещё вернусь.','Гладишь лучше, чем играешь.','Оплата принята.'];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let petEnd=-1e4,pest=null,wait=22,pested=false; // pested: в этом раунде уже приходил
 // подсказка за взятку
-const FISH=`<svg viewBox="0 0 44 26" aria-hidden="true"><path d="M3 13Q15-3 31 11L41 3v20L31 15Q15 29 3 13Z" fill="#5cb8e8" stroke="${I}" stroke-width="3" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.200" fill="${I}"/></svg>`;
+const FISH=`<svg viewBox="0 0 44 26" aria-hidden="true"><defs><linearGradient id="fs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset=".55" stop-color="#ff9d2e"/><stop offset="1" stop-color="#d96a12"/></linearGradient></defs><path d="M30 13Q38 1 42 3q-2 10 0 20-4 2-12-10Z" fill="url(#fs)"/><path d="M2 13.500Q13-2 33 13 13 29 2 13.500Z" fill="url(#fs)"/><path d="M7 9Q14 3 23 7" stroke="#fff" stroke-opacity=".75" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17 7q4 6 0 13" stroke="#c65c0c" stroke-width="1.3" fill="none"/><circle cx="9.5" cy="12" r="2.7" fill="#fff"/><circle cx="9.2" cy="12.2" r="1.5" fill="#3b2a63"/></svg>`;
 const GRUMBLE=['Ладно, но ты мне должен.','Рыба так себе. Подсказка тоже.','Я тебе этого не говорил.','Сажай сюда. И никому ни слова.'];
 let dealT=[],bribes=0;
 function dealStop(){dealT.forEach(clearTimeout);dealT=[];$('deal').hidden=true;document.querySelectorAll('.fly').forEach(f=>f.remove())}
