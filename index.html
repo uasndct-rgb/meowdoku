@@ -178,7 +178,7 @@ main>header #level{flex:0 1 auto;margin-right:auto;padding:0 11px;color:var(--in
 .c{background-image:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 var(--line),inset 0 -2px 1px rgba(38,50,74,.13),0 1px 2px rgba(38,50,74,.18)}
 /* морды крупнее клетки, с тенью */
 .c[data-v="2"]{z-index:2}
-.c canvas{transition:rotate .25s,translate .25s;position:absolute;left:-10%;top:-15%;width:120%;height:120%;max-width:none;filter:drop-shadow(0 4px 3px rgba(50,25,20,.45))}
+.c canvas{will-change:transform;transition:rotate .25s,translate .25s;position:absolute;left:-10%;top:-15%;width:120%;height:120%;max-width:none;filter:drop-shadow(0 4px 3px rgba(50,25,20,.45))}
 #lane{z-index:3;inset:-12px 0 0}
 #oops,#end{z-index:4}
 .meme canvas{left:13%;top:9%;width:74%}
@@ -221,7 +221,7 @@ main>header #level{flex:0 1 auto;margin-right:auto;padding:0 11px;color:var(--in
 <h2 id="rt">Как играть</h2>
 <ul><li>По одной кошке на каждый цвет, строку и столбец.</li><li>Кошки не касаются друг друга даже углами.</li><li>Три ошибки, и уровень начинается заново.</li></ul>
 <h3>Управление</h3>
-<ul><li>Касание ставит или убирает крестик, пальцем можно провести по нескольким клеткам.</li><li>Двойное касание сажает кошку.</li><li>«Заново» начинает это же поле с начала.</li><li>«Рандом» даёт случайное поле того же размера. Вернуться к уровням и выбрать любой пройденный можно кнопкой с номером уровня вверху.</li></ul>
+<ul><li>Касание ставит или убирает крестик, пальцем можно провести по нескольким клеткам.</li><li>Проведите двумя пальцами, чтобы стереть крестики.</li><li>Двойное касание сажает кошку.</li><li>«Заново» начинает это же поле с начала.</li><li>«Рандом» даёт случайное поле того же размера. Вернуться к уровням и выбрать любой пройденный можно кнопкой с номером уровня вверху.</li></ul>
 <h3>Рейтинг</h3>
 <ul><li>Очков больше за большие поля и скорость, меньше за ошибки и подсказки.</li><li>Каждое поле засчитывается один раз. Время идёт с первого открытия, «Заново» его не сбрасывает.</li><li>Другие игроки видят ваше имя из Telegram. Скрыть себя можно в окне рейтинга.</li></ul>
 <h3>Местные порядки</h3>
@@ -538,7 +538,9 @@ function draw(){
     }
     e.setAttribute('aria-label',`Строка ${Math.floor(i/n)+1}, столбец ${i%n+1}, ${NAMES[P.reg[i]]}: ${['пусто','крестик','кошка','ошибка'][v]}`);
   });
-  $('found').innerHTML=P.main.map((c,r)=>cat(r,st[r*n+c]===2?'on':'')).join('');
+  // ряд котов создаётся один раз на размер поля, дальше меняется только подсветка
+  if($('found').children.length!==n)$('found').innerHTML=P.main.map((c,r)=>cat(r)).join('');
+  P.main.forEach((c,r)=>$('found').children[r].classList.toggle('on',st[r*n+c]===2));
   $('lives').innerHTML=[0,1,2].map(i=>paw(i<lives)).join('');$('lives').setAttribute('aria-label','Осталось попыток: '+lives);
   $('level').textContent=(store.rnd?'Рандом':'Уровень '+lvl())+' ▾';$('level').setAttribute('aria-label',(store.rnd?'Случайное поле':'Уровень '+lvl())+'. Выбрать уровень');
   $('hint').innerHTML=`Подсказка ${FISH}${hints}`;$('hint').setAttribute('aria-label','Подсказка за рыбку, осталось рыбок: '+hints);$('hint').disabled=!hints||over||!!dealT.length;$('undo').disabled=!hist.length||over;
@@ -554,8 +556,6 @@ function putCat(i){
   }else{
     snap();st[i]=2;
     say('Мяу!');ripple(i);buzz('ok');
-    // приземлился и осмотрелся
-    setTimeout(()=>{if(st[i]===2&&!cells[i].dataset.stare&&!over)moves(headOf(cells[i].firstChild),[[0,-.4,.05],[330,.4,.05],[700,0,0]])},430);
   }
   finish();draw();save();
 }
@@ -645,7 +645,25 @@ setInterval(()=>{if(!pest&&!pested&&!store.noPest&&!$('set').open&&!over&&!docum
 // касания: одиночное, двойное, рисование крестиков пальцем
 let paint=-1,last=-1,lastT=0,dragged=false,from=-1;
 const at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('.c');return c?+c.dataset.i:-1};
+// два пальца на поле: стирание крестиков, пока оба не поднимутся
+const fingers=new Map();let wipe=false;
+function wipeTo(e){
+  const f=fingers.get(e.pointerId),dx=e.clientX-f.x,dy=e.clientY-f.y,k=Math.max(1,Math.ceil(Math.hypot(dx,dy)/8));let hit=false;
+  for(let j=0;j<=k;j++){const i=at({clientX:f.x+dx*j/k,clientY:f.y+dy*j/k});if(i>=0&&st[i]===1){st[i]=0;hit=true}}
+  f.x=e.clientX;f.y=e.clientY;if(hit){draw();buzz('tick')}
+}
 $('board').addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'&&!over){
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(fingers.size>1){
+      if(!wipe){
+        // первый палец только что поставил крестик: это было начало жеста, отменяем
+        if(paint>=0&&last>=0&&performance.now()-lastT<350&&hist.length)st=hist.pop();
+        wipe=true;paint=-1;last=-1;snap();
+      }
+      draw();fingers.forEach((f,id)=>wipeTo({pointerId:id,clientX:f.x,clientY:f.y}));return;
+    }
+  }
   if(over||e.button||performance.now()-petEnd<900)return;const i=at(e);if(i<0)return;
   const now=performance.now();
   if(i===last&&now-lastT<380&&st[i]<2){hist.length&&(st=hist.pop());last=-1;paint=-1;putCat(i);return}
@@ -654,10 +672,16 @@ $('board').addEventListener('pointerdown',e=>{
   snap();paint=st[i]?0:1;st[i]=paint;draw();buzz('tick');
 });
 addEventListener('pointermove',e=>{
+  if(wipe){if(!over&&fingers.has(e.pointerId))wipeTo(e);return}
+  if(fingers.has(e.pointerId)){const f=fingers.get(e.pointerId);f.x=e.clientX;f.y=e.clientY}
   if(paint<0||over)return;const i=at(e);if(i<0||i===from)return;
   last=-1;from=i;if(st[i]<2&&st[i]!==paint){st[i]=paint;draw();buzz('tick')}
 });
-const up=()=>{if(paint>=0){paint=-1;save()}};
+const up=e=>{
+  fingers.delete(e.pointerId);
+  if(wipe){if(!fingers.size){wipe=false;last=-1;const h=hist[hist.length-1];if(h&&h.every((v,i)=>v===st[i]))hist.pop();draw();save()}return}
+  if(paint>=0){paint=-1;save()}};
+$('board').addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 $('board').addEventListener('keydown',e=>{
   const i=+e.target.dataset.i,n=P.n;if(isNaN(i))return;
