@@ -368,7 +368,8 @@ const headOf=cv=>heads.find(h=>h.cv===cv);
 function mount(root){root.querySelectorAll('canvas[data-n]').forEach(cv=>{if(!headOf(cv)){const h={cv,n:cv.dataset.n,x:0,y:0,vx:0,vy:0,tx:0,ty:0,tm:[]};heads.push(h);paint3(h)}})}
 function put3(el,n,cls){el.innerHTML=cv3(n,cls);mount(el);return headOf(el.firstChild)}
 function face3(h,n){if(h&&h.n!==''+n){h.n=''+n;paint3(h)}}
-function aim(h,x,y){if(!h||calm||!ok3)return;const l=Math.hypot(x,y),m=.4;if(l>m){x*=m/l;y*=m/l}h.tx=x;h.ty=y;if(!run3)run3=requestAnimationFrame(step3)}
+const TURN=.45; // сила поворота: при большей голова похожа на маску
+function aim(h,x,y){if(!h||calm||!ok3)return;const l=Math.hypot(x,y),m=.4;if(l>m){x*=m/l;y*=m/l}h.tx=x*TURN;h.ty=y*TURN;if(!run3)run3=requestAnimationFrame(step3)}
 const hush=h=>{if(h){h.tm.forEach(clearTimeout);h.tm=[]}};
 function moves(h,list){if(!h)return;hush(h);list.forEach(([ms,x,y])=>h.tm.push(setTimeout(()=>aim(h,x,y),ms)))}
 function step3(){
@@ -407,7 +408,7 @@ const WIN=[
  [1,'Оно что,','сошлось?!'],
  ['8j','Ладно','это было неплохо']];
 const prev={};
-function turnToPlayer(root){mount(root);const h=headOf(root.querySelector('canvas'));if(h&&ok3&&!calm){const s=Math.random()<.5?-1:1;h.x=h.tx=.4*s;h.y=h.ty=.08;paint3(h);moves(h,[[260,-.16*s,0],[720,0,0]])}}
+function turnToPlayer(root){mount(root);const h=headOf(root.querySelector('canvas'));if(h&&ok3&&!calm){const s=Math.random()<.5?-1:1;h.x=h.tx=.4*s*TURN;h.y=h.ty=.08*TURN;paint3(h);moves(h,[[260,-.16*s,0],[720,0,0]])}}
 function meme(list,key){
   let i;do i=Math.floor(Math.random()*list.length);while(i===prev[key]);prev[key]=i;
   const[f,a,b]=list[i],bg=key==='win'?['#ffcf4a','#ffe08a']:['#ee6a5f','#f58d80'];
