@@ -72,7 +72,7 @@ button:disabled{opacity:.45;cursor:default}
 #board{display:grid;background:#fff;padding:5px;gap:3px;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;aspect-ratio:1}
 .c{min-height:0;min-width:0;padding:0;border-radius:7px;display:flex;align-items:center;justify-content:center;border:0}
 .c:focus-visible{outline-offset:-4px}
-.c svg,.c img{width:100%;height:100%;pointer-events:none;display:block}
+.c svg,.c canvas{width:100%;height:100%;pointer-events:none;display:block}
 .c{position:relative}
 .c .x{width:42%;height:42%;opacity:.6}
 .c .bad{opacity:1;color:var(--bad);width:58%;height:58%}
@@ -96,10 +96,9 @@ button:disabled{opacity:.45;cursor:default}
 #deal.chew img{animation:chew .22s ease-in-out infinite alternate;transform-origin:50% 100%}
 #deal:not([hidden])+#msg{background:var(--card);border-radius:14px;padding:9px 14px;text-align:left}
 .fly{position:fixed;left:0;top:0;width:44px;height:26px;z-index:5;pointer-events:none}
-.turn{animation:turn .35s ease-in-out}
 @keyframes rise{from{transform:translateY(40px);opacity:0}}
 @keyframes chew{to{transform:scale(1.05,.93)}}
-@keyframes turn{45%{transform:scaleX(.12)}}
+
 #tools{display:grid;grid-template-columns:46px 1.6fr 1fr 1fr;gap:6px}
 #undo svg{display:block;margin:auto}
 #hint{display:flex;align-items:center;justify-content:center;gap:5px}
@@ -116,23 +115,23 @@ button:disabled{opacity:.45;cursor:default}
 #end #share{display:block;line-height:44px;border-radius:12px;font-weight:700;text-decoration:none;background:var(--field);color:var(--ink);margin-top:8px}
 .meme{position:relative;aspect-ratio:1/.92;border-radius:12px;overflow:hidden}
 .meme svg{width:100%;height:100%;display:block}
-.meme img{position:absolute;left:15%;top:11%;width:70%;height:auto;filter:drop-shadow(0 8px 10px rgba(38,50,74,.3))}
+.meme canvas{aspect-ratio:1;position:absolute;left:15%;top:11%;width:70%;height:auto;filter:drop-shadow(0 8px 10px rgba(38,50,74,.3))}
 .meme b{position:absolute;left:8px;right:8px;text-align:center;font:900 22px/1.08 Impact,"Arial Narrow","Roboto Condensed",sans-serif;text-transform:uppercase;color:#fff;-webkit-text-stroke:5px #1b1f2b;paint-order:stroke fill;text-wrap:balance}
 .meme b:first-of-type{top:8px}.meme b:last-of-type{bottom:8px}
 #lane{position:absolute;inset:0;overflow:hidden;border-radius:14px;pointer-events:none;z-index:1}
 #pest{position:absolute;padding:0;background:none;min-height:0;border-radius:40%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#pest img{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(38,50,74,.35))}
+#pest canvas{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(38,50,74,.35))}
 #pest.lie{pointer-events:auto;cursor:grab}
-#pest.lie img{rotate:-9deg;animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 100%}
-#pest.purr img{animation:purr .12s linear infinite}
+#pest.lie canvas{rotate:-9deg;animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 100%}
+#pest.purr canvas{animation:purr .12s linear infinite}
 #pest .hop{animation:hop .42s ease-in-out infinite;transform-origin:50% 100%}
 .heart{position:absolute;width:20px;height:20px;margin:-10px;animation:heart 1s ease-out forwards}
 @keyframes breathe{50%{transform:scale(1.03,.96)}}
 @keyframes purr{0%{transform:translateX(-1px)}100%{transform:translateX(1px)}}
 @keyframes hop{0%,100%{transform:scale(1.1,.86)}50%{transform:translateY(-22%) rotate(7deg) scale(.95,1.06)}}
 @keyframes heart{to{transform:translateY(-46px) scale(1.3);opacity:0}}
-@media(prefers-reduced-motion:reduce){#pest img{animation:none!important}}
-@media(prefers-reduced-motion:reduce){.pop,.x,#end:not([hidden])>div,#oops .meme,.turn,#deal,#deal.chew img{animation:none}}
+@media(prefers-reduced-motion:reduce){#pest canvas{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.pop,.x,#end:not([hidden])>div,#oops .meme,#deal,#deal.chew img{animation:none}}
 .night .c .x:not(.bad){color:#26324a}
 .night dialog,.night #end>div{box-shadow:0 0 0 1px #4a5674,0 20px 50px rgba(0,0,0,.6)}
 .night dialog::backdrop{background:rgba(5,8,16,.72)}
@@ -179,10 +178,10 @@ main>header #level{flex:0 1 auto;margin-right:auto;padding:0 11px;color:var(--in
 .c{background-image:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 var(--line),inset 0 -2px 1px rgba(38,50,74,.13),0 1px 2px rgba(38,50,74,.18)}
 /* морды крупнее клетки, с тенью */
 .c[data-v="2"]{z-index:2}
-.c img{position:absolute;left:-10%;top:-15%;width:120%;height:120%;max-width:none;filter:drop-shadow(0 4px 3px rgba(50,25,20,.45))}
+.c canvas{transition:rotate .25s,translate .25s;position:absolute;left:-10%;top:-15%;width:120%;height:120%;max-width:none;filter:drop-shadow(0 4px 3px rgba(50,25,20,.45))}
 #lane{z-index:3;inset:-12px 0 0}
 #oops,#end{z-index:4}
-.meme img{left:13%;top:9%;width:74%}
+.meme canvas{left:13%;top:9%;width:74%}
 </style>
 </head>
 <body>
@@ -315,9 +314,76 @@ const COL=['#f3a261','#8fd0f5','#f5dc6b','#a99be8','#8fd694','#f49ac1','#5fb8ae'
 const NAMES=['оранжевый','голубой','жёлтый','сиреневый','зелёный','розовый','бирюзовый','красный','серый','синий'];
 // картинки: 0–9 коты по цветам, 0j–9j осуждают, p и ph: вредитель хмурый и довольный
 const I='#26324a';
-const pic=(n,cls='',style='')=>`<img class="${cls}" src="cats/${n}.webp" alt="" draggable="false" style="${style}">`;
+const pic=(n,cls='')=>`<img class="${cls}" src="cats/${n}.webp" alt="" draggable="false">`;
 const cat=(k,cls)=>pic(k,cls);
-const preload=[...Array(10).keys()].flatMap(k=>[k,k+'j']).concat('p','ph').map(n=>{const i=new Image();i.src=`cats/${n}.webp`;return i});
+// --- объёмные головы: картинка плюс карта глубины, поворот считает видеокарта
+const IMG={};
+let heads=[],run3=0;
+const load=n=>{const i=new Image();IMG[n]=i;i.onload=()=>heads.forEach(h=>{if(h.n===n)paint3(h)});i.src=`cats/${n}`+(n[0]==='d'?'.png':'.webp')};
+const cv3=(n,cls='')=>`<canvas class="${cls}" data-n="${n}" aria-hidden="true"></canvas>`;
+const FS3=`precision highp float;varying vec2 u;uniform sampler2D C,D;uniform vec2 a;
+float z(vec2 q){return texture2D(D,clamp(q,0.,1.)).r*.5;}
+vec3 nrm(vec2 q){float e=.012;return normalize(vec3(z(q-vec2(e,0))-z(q+vec2(e,0)),z(q-vec2(0,e))-z(q+vec2(0,e)),2.*e));}
+void main(){
+  vec2 s=sin(a),c=cos(a),o=u-.5,q=o;
+  for(int i=0;i<14;i++){float h=z(q+.5)-.17;q=mix(q,(o-s*h)/c,.8);} // точка головы, попавшая в этот пиксель
+  vec2 t=q+.5;vec4 k=texture2D(C,t);if(t.x<0.||t.y<0.||t.x>1.||t.y>1.)k.a=0.;
+  vec3 n=nrm(t),r=n;r.x=n.x*c.x+n.z*s.x;r.z=n.z*c.x-n.x*s.x;float y=r.y;r.y=y*c.y+r.z*s.y;r.z=r.z*c.y-y*s.y;
+  vec3 L=normalize(vec3(-.45,-.65,.75));
+  float d=(.55+.6*max(dot(r,L),0.))/(.55+.6*max(dot(n,L),0.));
+  gl_FragColor=vec4(k.rgb*d*k.a,k.a);
+}`;
+let gc,gl,loc3,ok3=false;const TEX={};
+function init3(){
+  try{
+    gc=document.createElement('canvas');gl=gc.getContext('webgl',{premultipliedAlpha:true,preserveDrawingBuffer:true});if(!gl)return;
+    const pr=gl.createProgram();
+    for(const[t,src]of[[gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;u.y=1.-u.y;gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,FS3]]){
+      const h=gl.createShader(t);gl.shaderSource(h,src);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))return;gl.attachShader(pr,h)}
+    gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const p=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
+    loc3=gl.getUniformLocation(pr,'a');gl.uniform1i(gl.getUniformLocation(pr,'C'),0);gl.uniform1i(gl.getUniformLocation(pr,'D'),1);
+    gc.addEventListener('webglcontextlost',()=>{ok3=false;heads.forEach(paint3)});ok3=true;
+  }catch(e){ok3=false}
+}
+function tex3(n,unit){
+  gl.activeTexture(gl.TEXTURE0+unit);if(TEX[n]){gl.bindTexture(gl.TEXTURE_2D,TEX[n]);return}
+  gl.bindTexture(gl.TEXTURE_2D,TEX[n]=gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,IMG[n]);
+  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+}
+function paint3(h){
+  const has=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth;if(!has(h.n))return;
+  const w=Math.max(1,Math.round((h.cv.clientWidth||48)*Math.min(devicePixelRatio||1,3))),d=h.n[0]==='9'?'d9':'d';
+  if(h.cv.width!==w||h.cv.height!==w)h.cv.width=h.cv.height=w;
+  const x=h.cv.getContext('2d');x.clearRect(0,0,w,w);x.imageSmoothingQuality='high';
+  if(ok3&&has(d)&&(h.x||h.y))try{
+    const S=Math.max(w,140);if(gc.width!==S)gc.width=gc.height=S;
+    gl.viewport(0,0,S,S);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);tex3(h.n,0);tex3(d,1);
+    gl.uniform2f(loc3,h.x,h.y);gl.drawArrays(gl.TRIANGLES,0,3);x.drawImage(gc,0,0,w,w);return;
+  }catch(e){ok3=false}
+  x.drawImage(IMG[h.n],0,0,w,w);
+}
+const headOf=cv=>heads.find(h=>h.cv===cv);
+function mount(root){root.querySelectorAll('canvas[data-n]').forEach(cv=>{if(!headOf(cv)){const h={cv,n:cv.dataset.n,x:0,y:0,vx:0,vy:0,tx:0,ty:0,tm:[]};heads.push(h);paint3(h)}})}
+function put3(el,n,cls){el.innerHTML=cv3(n,cls);mount(el);return headOf(el.firstChild)}
+function face3(h,n){if(h&&h.n!==''+n){h.n=''+n;paint3(h)}}
+function aim(h,x,y){if(!h||calm||!ok3)return;const l=Math.hypot(x,y),m=.4;if(l>m){x*=m/l;y*=m/l}h.tx=x;h.ty=y;if(!run3)run3=requestAnimationFrame(step3)}
+const hush=h=>{if(h){h.tm.forEach(clearTimeout);h.tm=[]}};
+function moves(h,list){if(!h)return;hush(h);list.forEach(([ms,x,y])=>h.tm.push(setTimeout(()=>aim(h,x,y),ms)))}
+function step3(){
+  run3=0;let go=false;heads=heads.filter(h=>h.cv.isConnected);
+  for(const h of heads){
+    if(h.x===h.tx&&h.y===h.ty&&!h.vx&&!h.vy)continue;
+    h.vx=(h.vx+(h.tx-h.x)*.10)*.74;h.vy=(h.vy+(h.ty-h.y)*.10)*.74;h.x+=h.vx;h.y+=h.vy;
+    if(Math.abs(h.tx-h.x)+Math.abs(h.ty-h.y)+Math.abs(h.vx)+Math.abs(h.vy)<.002){h.x=h.tx;h.y=h.ty;h.vx=h.vy=0}else go=true;
+    paint3(h);
+  }
+  if(go)run3=requestAnimationFrame(step3);
+}
+addEventListener('resize',()=>heads.forEach(paint3));
+init3();
+['d','d9','p','ph',...[...Array(10).keys()].flatMap(k=>[''+k,k+'j'])].forEach(load);
 // мемы: [картинка, верхняя строка, нижняя строка]
 const LOSE=[
  [1,'Когда был уверен','на 200%'],
@@ -341,26 +407,27 @@ const WIN=[
  [1,'Оно что,','сошлось?!'],
  ['8j','Ладно','это было неплохо']];
 const prev={};
+function turnToPlayer(root){mount(root);const h=headOf(root.querySelector('canvas'));if(h&&ok3&&!calm){const s=Math.random()<.5?-1:1;h.x=h.tx=.4*s;h.y=h.ty=.08;paint3(h);moves(h,[[260,-.16*s,0],[720,0,0]])}}
 function meme(list,key){
   let i;do i=Math.floor(Math.random()*list.length);while(i===prev[key]);prev[key]=i;
   const[f,a,b]=list[i],bg=key==='win'?['#ffcf4a','#ffe08a']:['#ee6a5f','#f58d80'];
   const rays=[...Array(12)].map((_,j)=>{const t=j*Math.PI/6,q=t+Math.PI/12;return`M150 140L${150+300*Math.cos(t)} ${140+300*Math.sin(t)}L${150+300*Math.cos(q)} ${140+300*Math.sin(q)}Z`}).join('');
-  return `<div class="meme"><svg viewBox="0 0 300 276" aria-hidden="true"><rect width="300" height="276" fill="${bg[0]}"/><path d="${rays}" fill="${bg[1]}"/></svg>${pic(f)}<b>${a}</b><b>${b}</b></div>`;
+  return `<div class="meme"><svg viewBox="0 0 300 276" aria-hidden="true"><rect width="300" height="276" fill="${bg[0]}"/><path d="${rays}" fill="${bg[1]}"/></svg>${cv3(f)}<b>${a}</b><b>${b}</b></div>`;
 }
 let oopsT,stareT;
 const TUT=['Коты всё видели.','Тебя осуждают. Молча.','Неловкая тишина…','Мы ожидали большего.','Они это запомнят.'];
-function unstare(){cells.forEach((e,i)=>{if(e.dataset.stare){delete e.dataset.stare;if(st[i]===2)e.innerHTML=cat(P.reg[i])}})}
+function unstare(){cells.forEach((e,i)=>{if(e.dataset.stare){delete e.dataset.stare;const h=headOf(e.firstChild);if(st[i]===2&&h){h.cv.style.rotate=h.cv.style.translate='';face3(h,P.reg[i]);hush(h);aim(h,0,0)}}})}
 // все посаженные коты смотрят на клетку bad, затем вызывается then
 function stare(bad,then){
   clearTimeout(stareT);clearTimeout(oopsT);
   const n=P.n,by=Math.floor(bad/n),bx=bad%n;let any=false;
   cells.forEach((e,i)=>{if(st[i]!==2)return;any=true;
     const dx=bx-i%n,dy=by-Math.floor(i/n),l=Math.hypot(dx,dy)||1,k=P.reg[i];
-    e.dataset.stare=1;e.innerHTML=pic(k+'j','turn',`rotate:${dx/l*14}deg;translate:${dx/l*8}% ${dy/l*8}%`)});
+    e.dataset.stare=1;const h=headOf(e.firstChild);if(h){h.cv.style.rotate=dx/l*7+'deg';h.cv.style.translate=`${dx/l*7}% ${dy/l*7}%`;face3(h,k+'j');hush(h);aim(h,dx/l*.4,dy/l*.36)}});
   if(any)say(pick(TUT));
   stareT=setTimeout(then,any?1500:0);
 }
-function oops(){$('oops').innerHTML=meme(LOSE,'lose');$('oops').hidden=false;clearTimeout(oopsT);oopsT=setTimeout(oopsBye,2200)}
+function oops(){$('oops').innerHTML=meme(LOSE,'lose');$('oops').hidden=false;turnToPlayer($('oops'));clearTimeout(oopsT);oopsT=setTimeout(oopsBye,2200)}
 function oopsBye(){clearTimeout(oopsT);$('oops').hidden=true;oopsT=setTimeout(unstare,900)}
 const cross=c=>`<svg class="x ${c}" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`;
 const paw=on=>`<svg class="${on?'':'off'}" viewBox="0 0 40 40" fill="currentColor"><ellipse cx="20" cy="27" rx="10" ry="8"/><circle cx="7" cy="18" r="4"/><circle cx="15" cy="10" r="4.5"/><circle cx="25" cy="10" r="4.5"/><circle cx="33" cy="18" r="4"/></svg>`;
@@ -466,7 +533,7 @@ function draw(){
   cells.forEach((e,i)=>{
     const v=st[i];
     if(+e.dataset.v!==v||e.dataset.v===undefined){
-      e.dataset.v=v;e.innerHTML=v===2?cat(P.reg[i],'pop'):v===1?cross(''):v===3?cross('bad'):'';
+      e.dataset.v=v;if(v===2)put3(e,P.reg[i],'pop');else e.innerHTML=v===1?cross(''):v===3?cross('bad'):'';
     }
     e.setAttribute('aria-label',`Строка ${Math.floor(i/n)+1}, столбец ${i%n+1}, ${NAMES[P.reg[i]]}: ${['пусто','крестик','кошка','ошибка'][v]}`);
   });
@@ -486,6 +553,8 @@ function putCat(i){
   }else{
     snap();st[i]=2;
     say('Мяу!');ripple(i);buzz('ok');
+    // приземлился и осмотрелся
+    setTimeout(()=>{if(st[i]===2&&!cells[i].dataset.stare&&!over)moves(headOf(cells[i].firstChild),[[0,-.4,.05],[330,.4,.05],[700,0,0]])},430);
   }
   finish();draw();save();
 }
@@ -503,7 +572,7 @@ function end(win){
   const miss=3-lives,txt=`Все коты рассажены! Поле ${P.n}×${P.n}, ${store.rnd?'случайное':'уровень '+lvl()}, ${miss?'ошибок: '+miss:'без единой ошибки'}. Сможешь лучше?`;
   $('share').href='https://t.me/share/url?url='+encodeURIComponent(BOT)+'&text='+encodeURIComponent(txt);
   $('share').onclick=e=>{if(tgv('6.1')){e.preventDefault();tg.openTelegramLink($('share').href)}};
-  $('end').hidden=false;
+  $('end').hidden=false;turnToPlayer($('endPic'));
 }
 // анимации
 const an=(el,frames,o)=>{if(el&&!calm&&el.animate)el.animate(frames,o)};
@@ -550,24 +619,25 @@ function pestCome(){
   if(pest||over||!free.length)return;
   const i=pick(free),w=Math.max(82,cell*2),h=w,el=document.createElement('button');
   const y=Math.min(W-h-3,Math.max(3,(Math.floor(i/n)+.5)*cell-h/2)),x=Math.min(W-w-3,Math.max(3,(i%n+.5)*cell-w/2));
-  el.id='pest';el.innerHTML=pic('p','hop');el.setAttribute('aria-label','Кот-вредитель. Погладьте его, чтобы он ушёл');el.tabIndex=-1;
+  el.id='pest';el.innerHTML=cv3('p','hop');el.setAttribute('aria-label','Кот-вредитель. Погладьте его, чтобы он ушёл');el.tabIndex=-1;
   el.style.cssText=`width:${w/W*100}%;aspect-ratio:1;top:${y/W*100}%;left:${-w/W*100}%`;
-  L.append(el);
+  L.append(el);mount(el);const H=()=>headOf(el.firstChild);aim(H(),.36,0);
   const p=pest={el,x:-w,love:0,px:0,py:0,down:false};
   pested=tally().pest=true;save();say('Кто-то идёт…');
-  pestGo(p,x,()=>{el.className='lie';el.tabIndex=0;el.innerHTML=pic('p');say(pick(LIE))});
+  pestGo(p,x,()=>{el.className='lie';el.tabIndex=0;H().cv.className='';aim(H(),0,0);say(pick(LIE))});
   const pet=(a,cx,cy)=>{
     if(pest!==p||!el.classList.contains('lie'))return;
-    if(!p.love){el.innerHTML=pic('ph');el.classList.add('purr');say('Мррррр…')}
+    if(!p.love){face3(H(),'ph');el.classList.add('purr');say('Мррррр…')}
     const old=Math.floor(p.love/20);p.love+=a;
     if(Math.floor(p.love/20)>old){buzz('purr');
       const b=L.getBoundingClientRect(),t=document.createElement('div');t.innerHTML=heart;const s=t.firstChild;
       s.style.left=cx-b.left+'px';s.style.top=cy-b.top+'px';L.append(s);setTimeout(()=>s.remove(),1000)}
-    if(p.love>=100){petEnd=performance.now();el.className='';el.tabIndex=-1;el.innerHTML=pic('p','hop');say(pick(BYE));pestGo(p,L.clientWidth+w,()=>pestGone())}
+    if(p.love>=100){petEnd=performance.now();el.className='';el.tabIndex=-1;H().cv.className='hop';face3(H(),'p');aim(H(),.36,0);say(pick(BYE));pestGo(p,L.clientWidth+w,()=>pestGone())}
   };
-  el.onpointerdown=e=>{e.preventDefault();p.down=true;p.px=e.clientX;p.py=e.clientY;try{el.setPointerCapture(e.pointerId)}catch(_){}pet(20,e.clientX,e.clientY)};
-  el.onpointermove=e=>{if(!p.down)return;const d=Math.hypot(e.clientX-p.px,e.clientY-p.py);if(d<4)return;p.px=e.clientX;p.py=e.clientY;pet(Math.min(d*.4,12),e.clientX,e.clientY)};
-  el.onpointerup=el.onpointercancel=()=>p.down=false;
+  const lean=e=>{if(!el.classList.contains('lie'))return;const b=el.getBoundingClientRect();aim(H(),(e.clientX-b.left-b.width/2)/b.width*.9,(e.clientY-b.top-b.height/2)/b.height*.9)};
+  el.onpointerdown=e=>{e.preventDefault();lean(e);p.down=true;p.px=e.clientX;p.py=e.clientY;try{el.setPointerCapture(e.pointerId)}catch(_){}pet(20,e.clientX,e.clientY)};
+  el.onpointermove=e=>{if(!p.down)return;lean(e);const d=Math.hypot(e.clientX-p.px,e.clientY-p.py);if(d<4)return;p.px=e.clientX;p.py=e.clientY;pet(Math.min(d*.4,12),e.clientX,e.clientY)};
+  el.onpointerup=el.onpointercancel=()=>{p.down=false;if(el.classList.contains('lie'))aim(H(),0,0)};
   el.onclick=e=>{if(!e.detail){const b=el.getBoundingClientRect();pet(25,b.left+b.width/2,b.top)}};
 }
 setInterval(()=>{if(!pest&&!pested&&!store.noPest&&!$('set').open&&!over&&!document.hidden&&$('oops').hidden&&!dealT.length&&!$('rules').open&&!$('rate').open&&!$('lv').open&&paint<0&&--wait<=0)pestCome()},1000);
